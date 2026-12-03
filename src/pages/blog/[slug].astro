@@ -21,6 +21,12 @@ const { post, allPosts } = Astro.props;
 const { Content } = await render(post);
 
 const ogImage = post.data.image ?? `/og/blog/${post.id}.png`;
+const covers = import.meta.glob<string>("/src/assets/blog/*/cover.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const cover = covers[`/src/assets/blog/${post.id}/cover.svg`];
 const reading = readingTime(post.body);
 const related = getRelatedPosts(post, allPosts, 2);
 
@@ -98,6 +104,17 @@ function formatDate(date: Date): string {
     <h1 class="post-title">{post.data.title}</h1>
     <p class="post-description">{post.data.description}</p>
   </div>
+
+  {
+    cover && (
+      <div
+        class="post-cover ill"
+        role="img"
+        aria-label={post.data.coverAlt ?? post.data.title}
+        set:html={cover}
+      />
+    )
+  }
 
   <hr class="divider" />
 

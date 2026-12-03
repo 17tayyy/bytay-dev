@@ -1,0 +1,22 @@
+---
+// A screenshot with a light and a dark version; the one that matches the theme shows.
+// Each opens full size, since on a phone the shot is too small to read.
+interface Props {
+  light: string;
+  dark: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+const { light, dark, alt, width, height } = Astro.props;
+---
+
+<span class="shot">
+  <a class="shot-light" href={light} target="_blank" rel="noopener">
+    <img src={light} {alt} {width} {height} loading="lazy" decoding="async" />
+  </a>
+  <a class="shot-dark" href={dark} target="_blank" rel="noopener">
+    <img src={dark} {alt} {width} {height} loading="lazy" decoding="async" />
+  </a>
+</span>

@@ -3,6 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
+import mdx from '@astrojs/mdx';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import { remarkAlert } from 'remark-github-blockquote-alert';
@@ -13,7 +14,7 @@ export default defineConfig({
   // Pages are served from /path/index.html, so link to /path/ to skip Cloudflare's redirect
   trailingSlash: 'always',
   adapter: cloudflare(),
-  integrations: [sitemap()],
+  integrations: [sitemap(), mdx()],
   fonts: [
     {
       provider: fontProviders.fontsource(),

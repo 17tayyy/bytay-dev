@@ -1,0 +1,14 @@
+---
+interface Props {
+  caption?: string;
+  // Wider than the text column on large screens.
+  wide?: boolean;
+}
+
+const { caption, wide = false } = Astro.props;
+---
+
+<figure class:list={["figure", { "figure-wide": wide }]}>
+  <slot />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

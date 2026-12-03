@@ -1,0 +1,48 @@
+---
+interface Bar {
+  label: string;
+  value: number;
+  // The bar the post is about, drawn in the accent color.
+  highlight?: boolean;
+}
+
+interface Props {
+  bars: Bar[];
+  unit: string;
+  // What the numbers measure, for the table that screen readers get.
+  measure: string;
+}
+
+const { bars, unit, measure } = Astro.props;
+const max = Math.max(...bars.map((b) => b.value));
+const format = (v: number) => v.toLocaleString("en-US");
+---
+
+<div class="bar-chart">
+  <div class="sr-only">
+    <table>
+      <thead>
+        <tr><th scope="col">Name</th><th scope="col">{measure}</th></tr>
+      </thead>
+      <tbody>
+        {bars.map((b) => (
+          <tr><th scope="row">{b.label}</th><td>{format(b.value)} {unit}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="bar-rows" aria-hidden="true">
+    {bars.map((b) => (
+      <div class="bar-row" title={`${b.label}: ${format(b.value)} ${unit}`}>
+        <span class="bar-label">{b.label}</span>
+        <span class="bar-track">
+          <span
+            class:list={["bar", { "bar-highlight": b.highlight }]}
+            style={`width: calc(${b.value / max} * (100% - 6rem))`}
+          />
+          <span class="bar-value">{format(b.value)} {unit}</span>
+        </span>
+      </div>
+    ))}
+  </div>
+</div>

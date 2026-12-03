@@ -1,6 +1,12 @@
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "fs";
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  readdirSync,
+  existsSync,
+} from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 import matter from "gray-matter";
@@ -202,16 +208,41 @@ const outDir = resolve(root, "public", "og", "blog");
 mkdirSync(outDir, { recursive: true });
 
 const posts = readdirSync(blogDir)
-  .filter((f) => f.endsWith(".md"))
+  .filter((f) => /\.mdx?$/.test(f))
   .map((f) => {
     const raw = readFileSync(resolve(blogDir, f), "utf-8");
     const { data } = matter(raw);
-    const slug = f.replace(/\.md$/, "");
+    const slug = f.replace(/\.mdx?$/, "");
     return { slug, title: data.title, draft: data.draft };
   })
   .filter((p) => !p.draft);
 
+// The dark theme's colors for the classes the cover SVGs draw with.
+const COVER_STYLE = `<style>
+  .ill-bg { fill: #181818 } .ill-paper { fill: #111111 }
+  .ill-fill { fill: #e6e6e6 } .ill-fill-2 { fill: #7f7f7f }
+  .ill-accent { fill: #f97316 } .ill-accent-dim { fill: rgba(249, 115, 22, 0.08) }
+  .ill-line { fill: none; stroke: #e6e6e6 } .ill-line-2 { fill: none; stroke: #7f7f7f }
+  .ill-line-3 { fill: none; stroke: #2c2c2c } .ill-line-accent { fill: none; stroke: #f97316 }
+  .ill-text { fill: #e6e6e6 } .ill-text-2 { fill: #a3a3a3 } .ill-text-3 { fill: #7f7f7f }
+</style>`;
+
+function renderCover(path) {
+  const svg = readFileSync(path, "utf-8").replace(/(<svg[^>]*>)/, `$1${COVER_STYLE}`);
+  const resvg = new Resvg(svg, {
+    fitTo: { mode: "width", value: WIDTH },
+    background: "#0a0a0a",
+  });
+  return resvg.render().asPng();
+}
+
 for (const post of posts) {
+  const coverPath = resolve(root, "src", "assets", "blog", post.slug, "cover.svg");
+  if (existsSync(coverPath)) {
+    writeFileSync(resolve(outDir, `${post.slug}.png`), renderCover(coverPath));
+    console.log(`  ✓ og/blog/${post.slug}.png (cover)`);
+    continue;
+  }
   const png = await renderPng(buildPostOg(post.title));
   writeFileSync(resolve(outDir, `${post.slug}.png`), png);
   console.log(`  ✓ og/blog/${post.slug}.png`);

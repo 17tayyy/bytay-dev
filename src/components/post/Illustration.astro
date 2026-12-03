@@ -1,0 +1,18 @@
+---
+// Inlines SVG art so its `ill-*` classes take the site's theme colors.
+// `narrow` is an optional layout for phone widths.
+interface Props {
+  svg: string;
+  narrow?: string;
+  label: string;
+  // Draw it on a card, for diagrams.
+  card?: boolean;
+}
+
+const { svg, narrow, label, card = false } = Astro.props;
+---
+
+<div class:list={["ill", { "ill-card": card }]} role="img" aria-label={label}>
+  <div class:list={[{ "ill-has-narrow": narrow }]} set:html={svg} />
+  {narrow && <div class="ill-narrow" set:html={narrow} />}
+</div>

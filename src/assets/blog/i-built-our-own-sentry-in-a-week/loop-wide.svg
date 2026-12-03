@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" aria-hidden="true">
+  <defs>
+    <marker id="loop-wide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ill-fill-2" d="M0 0 L10 5 L0 10 Z" />
+    </marker>
+  </defs>
+
+  <g stroke-width="1.5">
+    <rect class="ill-paper" x="20" y="30" width="200" height="72" rx="6" />
+    <rect class="ill-line-3" x="20" y="30" width="200" height="72" rx="6" />
+    <rect class="ill-accent-dim" x="360" y="30" width="200" height="72" rx="6" />
+    <rect class="ill-line-accent" x="360" y="30" width="200" height="72" rx="6" />
+    <rect class="ill-paper" x="700" y="30" width="200" height="72" rx="6" />
+    <rect class="ill-line-3" x="700" y="30" width="200" height="72" rx="6" />
+
+    <rect class="ill-paper" x="360" y="200" width="200" height="72" rx="6" />
+    <rect class="ill-line-2" x="360" y="200" width="200" height="72" rx="6" />
+    <rect class="ill-paper" x="712" y="212" width="200" height="72" rx="6" />
+    <rect class="ill-line-3" x="712" y="212" width="200" height="72" rx="6" />
+    <rect class="ill-paper" x="706" y="206" width="200" height="72" rx="6" />
+    <rect class="ill-line-3" x="706" y="206" width="200" height="72" rx="6" />
+    <rect class="ill-paper" x="700" y="200" width="200" height="72" rx="6" />
+    <rect class="ill-line-2" x="700" y="200" width="200" height="72" rx="6" />
+
+    <rect class="ill-paper" x="360" y="370" width="200" height="72" rx="6" />
+    <rect class="ill-line-3" x="360" y="370" width="200" height="72" rx="6" />
+    <rect class="ill-paper" x="700" y="370" width="200" height="72" rx="6" />
+    <rect class="ill-line-3" x="700" y="370" width="200" height="72" rx="6" />
+  </g>
+
+  <g text-anchor="middle">
+    <text class="ill-text" x="120" y="62" font-size="16" font-weight="500">Your app</text>
+    <text class="ill-text-3" x="120" y="84" font-size="13">any Sentry SDK</text>
+    <text class="ill-text" x="460" y="62" font-size="16" font-weight="500">Mothlog</text>
+    <text class="ill-text-3" x="460" y="84" font-size="13">issues, releases, history</text>
+    <text class="ill-text" x="800" y="62" font-size="16" font-weight="500">Your team</text>
+    <text class="ill-text-3" x="800" y="84" font-size="13">Slack, Linear</text>
+    <text class="ill-text" x="460" y="232" font-size="16" font-weight="500">Orchestrator</text>
+    <text class="ill-text-3" x="460" y="254" font-size="13">watches Mothlog</text>
+    <text class="ill-text" x="800" y="232" font-size="16" font-weight="500">Agents</text>
+    <text class="ill-text-3" x="800" y="254" font-size="13">each in its own worktree</text>
+    <text class="ill-text" x="800" y="402" font-size="16" font-weight="500">Pull request</text>
+    <text class="ill-text-3" x="800" y="424" font-size="13">tests and review passed</text>
+    <text class="ill-text" x="460" y="402" font-size="16" font-weight="500">You</text>
+    <text class="ill-text-3" x="460" y="424" font-size="13">review and merge</text>
+  </g>
+
+  <g class="ill-line-2" stroke-width="1.5" marker-end="url(#loop-wide-arrow)">
+    <line x1="226" y1="66" x2="352" y2="66" />
+    <line x1="566" y1="66" x2="692" y2="66" />
+    <line x1="420" y1="110" x2="420" y2="192" />
+    <path d="M520 110 V150 H780 V192" marker-start="url(#loop-wide-arrow)" />
+    <line x1="566" y1="236" x2="692" y2="236" />
+    <line x1="800" y1="292" x2="800" y2="362" />
+    <line x1="694" y1="406" x2="568" y2="406" />
+    <path d="M354 406 H120 V110" />
+  </g>
+
+  <g font-size="13">
+    <text class="ill-text-2" x="289" y="56" text-anchor="middle">errors, releases</text>
+    <text class="ill-text-2" x="629" y="56" text-anchor="middle">alerts</text>
+    <text class="ill-text-2" x="408" y="156" text-anchor="end">new issues</text>
+    <text class="ill-text-2" x="650" y="142" text-anchor="middle">MCP</text>
+    <text class="ill-text-3" x="650" y="170" text-anchor="middle">read, comment, resolve</text>
+    <text class="ill-text-2" x="629" y="226" text-anchor="middle">a task per issue</text>
+    <text class="ill-text-2" x="812" y="332">the fix</text>
+    <text class="ill-text-2" x="237" y="396" text-anchor="middle">a new release</text>
+  </g>
+</svg>

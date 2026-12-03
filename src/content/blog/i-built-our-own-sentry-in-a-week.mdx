@@ -1,0 +1,241 @@
+---
+title: "I Built Our Own Sentry in a Week, and Open-Sourced It"
+date: 2026-12-03
+description: "I wanted our errors to be part of our own workflows: read and fixed by our agents, wired into our tools, on our own servers. So I built Mothlog with my agents: a small, self-hosted error tracker that speaks the Sentry protocol and has an MCP server built in."
+tags: ["AI", "Tooling"]
+coverAlt: "A logbook page with a moth taped onto it"
+draft: false
+---
+
+import Figure from "../../components/post/Figure.astro";
+import Illustration from "../../components/post/Illustration.astro";
+import Screenshot from "../../components/post/Screenshot.astro";
+import BarChart from "../../components/post/BarChart.astro";
+import loopWide from "../../assets/blog/i-built-our-own-sentry-in-a-week/loop-wide.svg?raw";
+import loopNarrow from "../../assets/blog/i-built-our-own-sentry-in-a-week/loop-narrow.svg?raw";
+
+Errors are one of the things I most want my agents to work on. When something
+breaks, I want an agent to read it, find the cause and fix it. And I want the
+tools we build at [Intake](https://www.intake.es), the customer support startup
+I co-founded, to react to errors however we decide. That's hard to do when your
+error tracker is someone else's product, on someone else's servers.
+
+So I built [Mothlog](https://github.com/intake-es/mothlog): an error tracker
+that speaks the Sentry protocol, runs as one small Go binary on our own
+infrastructure, and has an MCP server built in, so a coding agent can find an
+error and fix it. It has been catching our backend's production errors since
+November 24, and it's open source under Apache-2.0.
+
+<Figure
+  wide
+  caption="The issue list: every error with its events over the last 14 days, its project, its release and who it's assigned to, a person or an agent."
+>
+  <Screenshot
+    light="/blog/i-built-our-own-sentry-in-a-week/issues-light.png"
+    dark="/blog/i-built-our-own-sentry-in-a-week/issues-dark.png"
+    alt="Mothlog's issue list, with a sparkline of each error's events over 14 days"
+    width={2560}
+    height={1240}
+  />
+</Figure>
+
+## What I wanted from an error tracker
+
+We had outgrown our Sentry plan, so a change was coming anyway. Before picking
+the next plan, I wrote down what I actually wanted. Three things came out of it.
+
+**Our own workflows.** I didn't want a tool with an AI feature bolted on. I
+wanted agents to be part of how we handle errors: able to search them, read
+their full context, comment on them, be assigned to them and resolve them, with
+a record of everything they did. And I wanted every alert available to our own
+code, so the next tool we build can react to an error without waiting for
+someone else to ship an integration.
+
+**Our own systems.** Our errors should talk to what we already use: our agents,
+Slack, Linear, GitHub, and whatever we write ourselves. Not through the
+integrations a vendor decides to support, but because we can change the code.
+
+**Our own servers.** I wanted it self-hosted, next to the rest of our
+infrastructure, with the data staying with us.
+
+Sentry is a great product, and with the right plans it covers part of this. But
+it's a product you adapt to. I wanted a piece of our stack that adapts to us.
+
+## The self-hosted options
+
+My first thought was that there had to be a self-hosted Sentry already. There
+are a few, and I tried the two that come up most:
+[Bugsink](https://www.bugsink.com/), which is source-available, and
+[GlitchTip](https://glitchtip.com/), which is open source.
+Both accept events from the Sentry SDKs and both can be self-hosted, which
+covered one of my three points.
+
+But both are Django apps, and I didn't like either interface at all. They
+looked like software from 2010. That may sound petty, but an error tracker is
+where you live when things are on fire, and I wanted one I'd enjoy opening.
+Neither was designed around agents, and getting there would have meant
+reshaping someone else's codebase into something it wasn't meant to be.
+
+They were also heavier than I wanted. I ran Bugsink and Mothlog side by side on
+my machine, each in its own container with SQLite and nothing to do, and let
+them sit for a few minutes. Bugsink used about 32 times the memory:
+
+<Figure caption="Memory at rest, from docker stats every 10 seconds over two minutes, after two minutes idle. Bugsink 2.6.3 with its default settings and Mothlog 0.1.0, both on SQLite, on the same machine.">
+  <BarChart
+    measure="Memory at rest"
+    unit="MiB"
+    bars={[
+      { label: "Bugsink", value: 320 },
+      { label: "Mothlog", value: 10, highlight: true },
+    ]}
+  />
+</Figure>
+
+That doesn't tell you how either behaves under load, and GlitchTip isn't in it
+because I didn't measure it. But memory is what you pay for on AWS, and my rough
+estimate, and it is only an estimate, is that hosting either of them would have
+cost us three or four times what Mothlog costs now.
+
+## So I wrote one in Go
+
+Go was the easy choice. It compiles to a single binary, it's fast, it's light on
+memory, and it doesn't come with much boilerplate. The UI is an Angular app
+embedded in that binary, so there's one thing to deploy. Data goes to Postgres,
+or to a single SQLite file if you don't want to run a database at all.
+
+I tried to keep it to what we needed: issues grouped by fingerprint, releases,
+source maps for our frontend, cron and uptime monitors, alerts to Slack and
+Linear, and a REST API. The hard requirement was that it had to work with the
+Sentry SDKs we already had, unchanged. Moving a service over is one line:
+
+```python
+import sentry_sdk
+
+sentry_sdk.init(dsn="https://<key>@errors.example.com/1", release="backend@1.4.0")
+```
+
+Nothing else in our code changed.
+
+## Built by agents, decided by me
+
+I didn't write Mothlog's 35,000 lines of Go by hand. Agents did, run by the
+orchestrator I use for most of my work now. I split the project into tasks,
+each task goes to an agent in its own copy of the repo, and what comes back is
+a pull request that has already passed the tests and a review before I look at
+it.
+
+My job was the part agents can't do for you. I described what I wanted in
+detail, read what came back, tested it against our real services, and threw
+away what didn't fit. I spent time benchmarking, because "light" was the whole
+point and I wanted a number, not a feeling. The number: at a quarter of a vCPU,
+Mothlog takes over 200 events per second in under 50 MB of RAM.
+
+As for the timeline, I gave up on Bugsink on November 18. The first working
+skeleton was merged the next day, and version 0.1.0 went public on November 25.
+A week. Next to those 35,000 lines of Go there are about 29,000 lines of tests,
+and they're the reason I'm comfortable with a week.
+
+## The part I cared about most
+
+Mothlog has an MCP server built in. You connect a coding agent to it once:
+
+```sh
+claude mcp add --transport http mothlog https://errors.example.com/mcp
+```
+
+The first time, the browser opens, you sign in, and you choose whether the
+agent can only read or can also comment, assign and change statuses.
+
+After that, this is how I handle most errors. Something breaks, I open a chat
+and say "look at the error that just came in". The agent finds it, reads the
+stack trace with the code around each frame, the breadcrumbs, the request and
+the history, and tells me what's causing it. We fix it. Then it leaves a comment
+on the issue saying what changed and marks it as resolved in the next release.
+I do this many times a week, and it's the thing I'd miss most if I went back.
+
+An error doesn't have to wait for me to open a chat, though. My orchestrator
+also watches Mothlog for new issues, and each one becomes a task: an agent
+picks it up, works through the same MCP, and comes back with a pull request. I
+review it and merge it, and when that release goes out, Mothlog marks the issue
+as resolved.
+
+<Figure
+  wide
+  caption="How an error moves. The app reports it, Mothlog alerts the team, and the orchestrator puts an agent on it. The agent works through the MCP and opens a pull request. Once I merge it, the next release resolves the issue."
+>
+  <Illustration
+    card
+    svg={loopWide}
+    narrow={loopNarrow}
+    label="Your app sends errors and releases to Mothlog. Mothlog alerts your team on Slack or Linear. An orchestrator watches Mothlog for new issues and gives each one to an agent in its own worktree. The agents read, comment on and resolve issues in Mothlog through the MCP, and send the fix as a pull request. You review and merge it, and the new release goes back to your app."
+  />
+</Figure>
+
+To be fair, Sentry has an MCP server too. What Mothlog adds is that agents are
+first-class: an issue can be assigned to an agent, each agent connects with its
+own permissions, and everything it does shows up in the issue's history next to
+what people did. And because it runs next to everything else we host, our own
+AI tools can use it directly.
+
+The rest of the workflow is ours to shape. Mothlog can send each alert, signed,
+to any URL, keeps issues in sync with Linear and GitHub both ways, and exposes
+everything through its API. Whatever we build next can hook into it in an
+afternoon.
+
+## Cheaper, too
+
+Price wasn't the reason, but it's a nice side effect. Mothlog runs on the
+smallest task Fargate offers, a quarter of a vCPU and 512 MB, and what it costs
+doesn't grow with the number of people or agents using it. With Sentry, the AI
+part alone, [Seer](https://sentry.io/seer/), is billed per active contributor on
+top of a paid plan. For a small team that wants agents in every workflow, owning
+the tool comes out ahead.
+
+## Mothlog or Sentry?
+
+If you're a small team or a tech startup that wants error tracking on your own
+servers, that you can shape to your own workflows, and that your agents can use
+from day one, Mothlog was built for you.
+
+If you'd rather pay for a mature product than own one, and you want every
+feature already there and battle-tested by thousands of teams, use Sentry.
+Mothlog is two weeks old and, as far as I know, runs in production at exactly
+one company: ours. It isn't battle-tested yet, and I'm not going to pretend it
+is.
+
+## Why it's public
+
+I'm probably not the only one who wants this. Publishing it costs me nothing,
+and it might save someone else the week. So it's on GitHub under Apache-2.0,
+with Docker images for amd64 and arm64 and a Compose file that gets you a
+running instance in a couple of minutes.
+
+## Why "Mothlog"
+
+On September 9, 1947, the operators of the Harvard Mark II traced a fault to a
+moth stuck in one of its relays. They taped it into the logbook with the note
+"First actual case of bug being found." Engineers already called faults bugs,
+which is the joke: this time it was a real one. The page, moth included, is
+[at the Smithsonian](https://www.si.edu/object/log-book-computer-bug:nmah_334663).
+
+A moth, and a log.
+
+## What's changing
+
+None of this was impossible before. A team with time and a couple of good
+engineers could always build its own error tracker, and plenty did. What
+changed is what it costs: a week instead of months, one person instead of a
+team. The work that's left is the part that was always the hard one: knowing
+what you need, saying it clearly, and judging what comes back. I wrote about
+that shift a few months ago in
+[Code Is Cheap, Judgment Is Not](/blog/code-is-cheap-judgment-is-not/).
+Mothlog is the first time I've felt it this directly.
+
+I think that changes what a small team can have. For a tool like this, you used
+to have two options: pay for one and adapt to it, or live without it. Now
+there's a third. The internal tools your team needs, the ones that fit the way
+you actually work, you can build and own. Software engineering is moving from
+writing code to deciding what should exist, and I don't think it's going back.
+
+[Mothlog is on GitHub](https://github.com/intake-es/mothlog). If you try it,
+I'd like to hear how it goes.
