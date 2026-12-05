@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" aria-hidden="true">
+  <defs>
+    <marker id="config-narrow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="ill-fill-2" d="M0 0 L10 5 L0 10 Z" />
+    </marker>
+  </defs>
+  <g font-size="12">
+    <circle class="ill-fill-2" cx="20" cy="14" r="5" />
+    <text class="ill-text-2" x="32" y="18">first run</text>
+    <circle class="ill-accent" cx="112" cy="14" r="5" />
+    <text class="ill-text-2" x="124" y="18">after fixing one setting</text>
+  </g>
+  <g class="ill-line-3" stroke-width="1">
+    <line x1="14" y1="248" x2="340" y2="248" />
+    <line x1="14" y1="248" x2="14" y2="253" />
+    <line x1="95.5" y1="248" x2="95.5" y2="253" />
+    <line x1="177" y1="248" x2="177" y2="253" />
+    <line x1="258.5" y1="248" x2="258.5" y2="253" />
+    <line x1="340" y1="248" x2="340" y2="253" />
+  </g>
+  <g class="ill-text-3" font-size="12" text-anchor="middle">
+    <text x="14" y="269">0</text>
+    <text x="95.5" y="269">25</text>
+    <text x="177" y="269">50</text>
+    <text x="258.5" y="269">75</text>
+    <text x="340" y="269">100</text>
+  </g>
+  <text class="ill-text-3" font-size="12" text-anchor="middle" x="177" y="290">tasks/s</text>
+  <g>
+    <title>Celery, cpu_task: 12.77 tasks/s before, 54.63 after (worker_prefetch_multiplier 1 → 10)</title>
+    <text class="ill-text" x="14" y="66" font-size="13" font-weight="500">Celery, cpu_task</text>
+    <text class="ill-text-3 ill-mono" x="14" y="84" font-size="11">worker_prefetch_multiplier 1 → 10</text>
+    <line class="ill-line-2" x1="63.6" y1="112" x2="183.1" y2="112" stroke-width="2" marker-end="url(#config-narrow-arrow)" />
+    <circle class="ill-bg" cx="55.6" cy="112" r="8" />
+    <circle class="ill-fill-2" cx="55.6" cy="112" r="5.5" />
+    <circle class="ill-bg" cx="192.1" cy="112" r="8" />
+    <circle class="ill-accent" cx="192.1" cy="112" r="5.5" />
+    <text class="ill-text-2 ill-mono" x="55.6" y="134" font-size="12" text-anchor="middle">12.8</text>
+    <text class="ill-text ill-mono" x="192.1" y="134" font-size="12" text-anchor="middle">54.6</text>
+    <text class="ill-text-2" x="123.9" y="104" font-size="12" text-anchor="middle">×4.3</text>
+  </g>
+  <g>
+    <title>ARQ, io_task: 20.07 tasks/s before, 84.56 after (poll_delay 0.5 s → 0.01 s)</title>
+    <text class="ill-text" x="14" y="168" font-size="13" font-weight="500">ARQ, io_task</text>
+    <text class="ill-text-3 ill-mono" x="14" y="186" font-size="11">poll_delay 0.5 s → 0.01 s</text>
+    <line class="ill-line-2" x1="87.4" y1="214" x2="280.7" y2="214" stroke-width="2" marker-end="url(#config-narrow-arrow)" />
+    <circle class="ill-bg" cx="79.4" cy="214" r="8" />
+    <circle class="ill-fill-2" cx="79.4" cy="214" r="5.5" />
+    <circle class="ill-bg" cx="289.7" cy="214" r="8" />
+    <circle class="ill-accent" cx="289.7" cy="214" r="5.5" />
+    <text class="ill-text-2 ill-mono" x="79.4" y="236" font-size="12" text-anchor="middle">20.1</text>
+    <text class="ill-text ill-mono" x="289.7" y="236" font-size="12" text-anchor="middle">84.6</text>
+    <text class="ill-text-2" x="184.6" y="206" font-size="12" text-anchor="middle">×4.2</text>
+  </g>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 773" aria-hidden="true">
+  <defs>
+    <marker id="decision-narrow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="ill-fill-2" d="M0 0 L10 5 L0 10 Z" />
+    </marker>
+  </defs>
+  <g stroke-width="1.5">
+    <rect class="ill-paper" x="1" y="1" width="358" height="40" rx="6" />
+    <rect class="ill-line-3" x="1" y="1" width="358" height="40" rx="6" />
+    <rect class="ill-accent-dim" x="40" y="71" width="319" height="54" rx="6" />
+    <rect class="ill-line-3" x="40" y="71" width="319" height="54" rx="6" />
+    <rect class="ill-paper" x="1" y="151" width="358" height="40" rx="6" />
+    <rect class="ill-line-3" x="1" y="151" width="358" height="40" rx="6" />
+    <rect class="ill-accent-dim" x="40" y="221" width="319" height="54" rx="6" />
+    <rect class="ill-line-3" x="40" y="221" width="319" height="54" rx="6" />
+    <rect class="ill-paper" x="1" y="301" width="358" height="76" rx="6" />
+    <rect class="ill-line-3" x="1" y="301" width="358" height="76" rx="6" />
+    <rect class="ill-accent-dim" x="40" y="407" width="319" height="54" rx="6" />
+    <rect class="ill-line-3" x="40" y="407" width="319" height="54" rx="6" />
+    <rect class="ill-paper" x="1" y="487" width="358" height="40" rx="6" />
+    <rect class="ill-line-3" x="1" y="487" width="358" height="40" rx="6" />
+    <rect class="ill-accent-dim" x="40" y="557" width="319" height="134" rx="6" />
+    <rect class="ill-line-3" x="40" y="557" width="319" height="134" rx="6" />
+    <rect class="ill-accent-dim" x="1" y="717" width="358" height="54" rx="6" />
+    <rect class="ill-line-3" x="1" y="717" width="358" height="54" rx="6" />
+  </g>
+  <g class="ill-line-2" stroke-width="1.5" marker-end="url(#decision-narrow-arrow)">
+    <line x1="200" y1="45" x2="200" y2="65" />
+    <line x1="16" y1="45" x2="16" y2="145" />
+    <line x1="200" y1="195" x2="200" y2="215" />
+    <line x1="16" y1="195" x2="16" y2="295" />
+    <line x1="200" y1="381" x2="200" y2="401" />
+    <line x1="16" y1="381" x2="16" y2="481" />
+    <line x1="200" y1="531" x2="200" y2="551" />
+    <line x1="16" y1="531" x2="16" y2="711" />
+  </g>
+  <g class="ill-text-3" font-size="12">
+    <text x="210" y="61">yes</text>
+    <text x="24" y="61">no</text>
+    <text x="210" y="211">yes</text>
+    <text x="24" y="211">no</text>
+    <text x="210" y="397">yes</text>
+    <text x="24" y="397">no</text>
+    <text x="210" y="547">yes</text>
+    <text x="24" y="547">no</text>
+  </g>
+  <g>
+    <text class="ill-text" x="14" y="27" font-size="13">Already running ARQ, and it works?</text>
+    <text class="ill-text" x="54" y="97" font-size="14" font-weight="500">Keep ARQ</text>
+    <text class="ill-text-3" x="54" y="114" font-size="12">no reason to migrate yet</text>
+    <text class="ill-text" x="14" y="177" font-size="13">CPU-bound work that needs several cores?</text>
+    <text class="ill-text" x="54" y="247" font-size="14" font-weight="500">Celery, with prefork</text>
+    <text class="ill-text-3" x="54" y="264" font-size="12">the only one here with real parallelism</text>
+    <text class="ill-text" x="14" y="327" font-size="13">Need scheduled tasks or a mature</text>
+    <text class="ill-text" x="14" y="345" font-size="13">monitoring UI, or does your team</text>
+    <text class="ill-text" x="14" y="363" font-size="13">already know Celery?</text>
+    <text class="ill-text" x="54" y="433" font-size="14" font-weight="500">Celery</text>
+    <text class="ill-text-3" x="54" y="450" font-size="12">the most complete ecosystem</text>
+    <text class="ill-text" x="14" y="513" font-size="13">Is your stack async?</text>
+    <text class="ill-text" x="54" y="583" font-size="14" font-weight="500">Taskiq</text>
+    <text class="ill-text-3" x="54" y="600" font-size="12">the best ergonomics for FastAPI stacks</text>
+    <text class="ill-text" x="54" y="623" font-size="14" font-weight="500">Streaq</text>
+    <text class="ill-text-3" x="54" y="640" font-size="12">the fastest, if a younger library is fine</text>
+    <text class="ill-text" x="54" y="663" font-size="14" font-weight="500">ARQ</text>
+    <text class="ill-text-3" x="54" y="680" font-size="12">the least memory per worker</text>
+    <text class="ill-text" x="15" y="743" font-size="14" font-weight="500">Dramatiq</text>
+    <text class="ill-text-3" x="15" y="760" font-size="12">simpler than Celery, better defaults</text>
+  </g>
+</svg>

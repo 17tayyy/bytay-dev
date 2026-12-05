@@ -845,6 +845,25 @@ ol {
   background: var(--accent);
 }
 
+.bar-rail {
+  display: flex;
+  flex: none;
+  height: 20px;
+  border-radius: 0 4px 4px 0;
+  background: var(--border);
+}
+
+.bar-ceiling {
+  margin-bottom: -0.5rem;
+}
+
+.bar-ceiling-label {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--text-3);
+  text-align: right;
+}
+
 .bar-value {
   font-family: var(--font-mono);
   font-size: 0.8125rem;

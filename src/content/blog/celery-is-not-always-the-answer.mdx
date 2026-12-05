@@ -3,8 +3,17 @@ title: "Celery Is Not Always the Answer: A Real Comparison of Python Task Queues
 date: 2026-05-28
 description: "I migrated from ARQ to Celery at work. During that process I tested every serious Python task queue out there. Here's what the benchmarks say, and what they don't."
 tags: ["Python", "Benchmarks"]
+coverAlt: "Five bars of different lengths stopping short of a dashed line"
 draft: false
 ---
+
+import Figure from "../../components/post/Figure.astro";
+import Illustration from "../../components/post/Illustration.astro";
+import BarChart from "../../components/post/BarChart.astro";
+import configWide from "../../assets/blog/celery-is-not-always-the-answer/config-wide.svg?raw";
+import configNarrow from "../../assets/blog/celery-is-not-always-the-answer/config-narrow.svg?raw";
+import decisionWide from "../../assets/blog/celery-is-not-always-the-answer/decision-wide.svg?raw";
+import decisionNarrow from "../../assets/blog/celery-is-not-always-the-answer/decision-narrow.svg?raw";
 
 ## Why I wrote this
 
@@ -120,6 +129,15 @@ the results dishonest:
   between fetches. Set to `0.01s`. Throughput went from `20.07 → 84.56`
   tasks/s on io_task.
 
+<Figure caption="The same benchmark before and after changing one setting: Celery's prefetch multiplier on cpu_task, and ARQ's poll delay on io_task. Each was worth about four times the throughput.">
+  <Illustration
+    card
+    svg={configWide}
+    narrow={configNarrow}
+    label="Celery on cpu_task went from 12.77 to 54.63 tasks per second after raising worker_prefetch_multiplier from 1 to 10, 4.3 times more. ARQ on io_task went from 20.07 to 84.56 tasks per second after lowering poll_delay from 0.5 seconds to 0.01, 4.2 times more."
+  />
+</Figure>
+
 This is why you should run benchmarks before you publish them.
 
 ---
@@ -145,6 +163,22 @@ If your tasks take more than a few hundred milliseconds each, this gap shrinks
 significantly.
 
 ### I/O task:
+
+<Figure caption="Throughput on io_task against its ceiling: 10 tasks at a time, each sleeping 100 ms, can't finish more than 100 per second. Mean of 3 runs of 1,000 tasks.">
+  <BarChart
+    measure="Throughput on io_task"
+    unit="tasks/s"
+    decimals={1}
+    ceiling={100}
+    bars={[
+      { label: "Taskiq", value: 95.9 },
+      { label: "Dramatiq", value: 90.79 },
+      { label: "Streaq", value: 85.7 },
+      { label: "ARQ", value: 84.56 },
+      { label: "Celery", value: 68.1 },
+    ]}
+  />
+</Figure>
 
 | Library  | Throughput (tasks/s) | Latency mean (ms) | Latency p99 (ms) | Memory (MB) |
 |----------|---------------------|-------------------|------------------|-------------|
@@ -172,6 +206,21 @@ arq wins here and it's not close: **35MB against taskiq's 124MB**. If you're
 running many replicated workers, that gap compounds fast. 10 workers on
 taskiq cost ~900MB more than the same setup on arq. Real numbers on a
 cloud bill.
+
+<Figure caption="Resident memory of one worker during the cpu_task run. In the io_task run every library stays within 1.5 MB of these.">
+  <BarChart
+    measure="Worker memory (RSS)"
+    unit="MB"
+    decimals={1}
+    bars={[
+      { label: "ARQ", value: 35.0, highlight: true },
+      { label: "Streaq", value: 53.0 },
+      { label: "Celery", value: 55.2 },
+      { label: "Dramatiq", value: 85.8 },
+      { label: "Taskiq", value: 124.1 },
+    ]}
+  />
+</Figure>
 
 But throughput isn't everything. Here's what the numbers don't show.
 
@@ -252,6 +301,15 @@ matters more than raw performance, that's worth factoring in.
 ---
 
 ## Decision guide
+
+<Figure wide caption="The guide below as a flow. Go down the questions in order: the first yes decides.">
+  <Illustration
+    card
+    svg={decisionWide}
+    narrow={decisionNarrow}
+    label="A decision flow. Already running ARQ, and it works? Yes: keep ARQ. No: CPU-bound work that needs several cores? Yes: Celery with prefork, the only one here with real parallelism. No: need scheduled tasks or a mature monitoring UI, or does your team already know Celery? Yes: Celery, the most complete ecosystem. No: is your stack async? Yes: Taskiq for the best ergonomics in FastAPI stacks, Streaq for the fastest dispatcher if a younger library is fine, or ARQ for the least memory per worker. No: Dramatiq, simpler than Celery with better defaults."
+  />
+</Figure>
 
 If you're async-first (FastAPI, aiohttp) and want the best ergonomics
 -> **Taskiq**
