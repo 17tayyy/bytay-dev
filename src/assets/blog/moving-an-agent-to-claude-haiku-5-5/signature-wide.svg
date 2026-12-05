@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 259" aria-hidden="true">
+  <path class="fig-arrow" d="M28 1H22V203H28" />
+  <text class="fig-label" x="16" y="102" text-anchor="middle" transform="rotate(-90 16 102)">must not change</text>
+  <g class="fig-node fig-neutral"><rect x="36" y="1" width="240" height="40" rx="6" /><text x="156" y="25.5" text-anchor="middle">system prompt</text></g>
+  <path class="fig-arrow" d="M284 21H308" stroke-dasharray="2 3" />
+  <path class="fig-cross" d="M318 13l8 8M326 13l-8 8" />
+  <text class="fig-strong" x="334" y="18">Rebuilt every iteration, with the date in it</text>
+  <text class="fig-label" x="334" y="35">Build it once per turn</text>
+  <g class="fig-node fig-neutral"><rect x="36" y="55" width="240" height="40" rx="6" /><text x="156" y="79.5" text-anchor="middle">tools</text></g>
+  <path class="fig-arrow" d="M284 75H308" stroke-dasharray="2 3" />
+  <path class="fig-cross" d="M318 67l8 8M326 67l-8 8" />
+  <text class="fig-strong" x="334" y="72">Removed on the last iteration</text>
+  <text class="fig-label" x="334" y="89">Keep them and send <tspan class="fig-code-label">tool_choice: none</tspan></text>
+  <g class="fig-node fig-neutral"><rect x="36" y="109" width="240" height="40" rx="6" /><text x="156" y="133.5" text-anchor="middle">earlier messages</text></g>
+  <g class="fig-node fig-orange"><rect x="36" y="163" width="240" height="40" rx="6" /><text x="156" y="187.5" text-anchor="middle">thinking block + tool call</text></g>
+  <path class="fig-arrow" d="M284 183H308" stroke-dasharray="2 3" />
+  <path class="fig-cross" d="M318 175l8 8M326 175l-8 8" />
+  <text class="fig-strong" x="334" y="180">Left out when copying the reply</text>
+  <text class="fig-label" x="334" y="197">Send every block back, empty ones too</text>
+  <g class="fig-node fig-green"><rect x="36" y="217" width="240" height="40" rx="6" /><text x="156" y="241.5" text-anchor="middle">tool result</text></g>
+  <path class="fig-arrow" d="M284 237H308" stroke-dasharray="2 3" />
+  <path class="fig-check" d="M318 233.5l3 3.5l6 -8" />
+  <text class="fig-strong" x="334" y="234">Appended</text>
+  <text class="fig-label" x="334" y="251">The only change allowed inside a turn</text>
+</svg>

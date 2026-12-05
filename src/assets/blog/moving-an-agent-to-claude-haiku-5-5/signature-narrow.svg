@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 405" aria-hidden="true">
+  <g class="fig-node fig-neutral"><rect x="30" y="1" width="329" height="34" rx="6" /><text x="194.5" y="22.5" text-anchor="middle">system prompt</text></g>
+  <path class="fig-cross" d="M32 47l8 8M40 47l-8 8" />
+  <text class="fig-strong" x="48" y="55">Rebuilt every iteration, with the date in it</text>
+  <text class="fig-label" x="48" y="73">Build it once per turn</text>
+  <g class="fig-node fig-neutral"><rect x="30" y="93" width="329" height="34" rx="6" /><text x="194.5" y="114.5" text-anchor="middle">tools</text></g>
+  <path class="fig-cross" d="M32 139l8 8M40 139l-8 8" />
+  <text class="fig-strong" x="48" y="147">Removed on the last iteration</text>
+  <text class="fig-label" x="48" y="165">Keep them and send <tspan class="fig-code-label">tool_choice: none</tspan></text>
+  <g class="fig-node fig-neutral"><rect x="30" y="185" width="329" height="34" rx="6" /><text x="194.5" y="206.5" text-anchor="middle">earlier messages</text></g>
+  <g class="fig-node fig-orange"><rect x="30" y="233" width="329" height="34" rx="6" /><text x="194.5" y="254.5" text-anchor="middle">thinking block + tool call</text></g>
+  <path class="fig-cross" d="M32 279l8 8M40 279l-8 8" />
+  <text class="fig-strong" x="48" y="287">Left out when copying the reply</text>
+  <text class="fig-label" x="48" y="305">Send every block back, empty ones too</text>
+  <g class="fig-node fig-green"><rect x="30" y="325" width="329" height="34" rx="6" /><text x="194.5" y="346.5" text-anchor="middle">tool result</text></g>
+  <path class="fig-check" d="M32 375.5l3 3.5l6 -8" />
+  <text class="fig-strong" x="48" y="379">Appended</text>
+  <text class="fig-label" x="48" y="397">The only change allowed inside a turn</text>
+  <path class="fig-arrow" d="M22 1H16V311H22" />
+  <text class="fig-label" x="10" y="156" text-anchor="middle" transform="rotate(-90 10 156)">must not change</text>
+</svg>

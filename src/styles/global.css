@@ -837,6 +837,7 @@ ol {
 .ill .fig-bar { fill: var(--fig-bar); }
 .ill .fig-bar-2 { fill: var(--fig-bar-2); }
 .ill .fig-ring { fill: var(--surface); }
+.ill .fig-check { fill: none; stroke: var(--fig-green-text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .ill .fig-cross { fill: none; stroke: var(--fig-orange-text); stroke-width: 1.5; }
 
 .post-cover {
