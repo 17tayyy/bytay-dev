@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" aria-hidden="true">
+  <g font-size="13">
+    <circle class="ill-accent" cx="75" cy="18" r="4.5" />
+    <text class="ill-text-2" x="94" y="22">Measured, one worker, 20,000 no-op tasks</text>
+    <line class="ill-line-2" x1="64" y1="40" x2="86" y2="40" stroke-width="2" stroke-dasharray="5 4" />
+    <text class="ill-text-2" x="94" y="44">If the 50 ms sleep were the limit: prefetch ÷ 50 ms</text>
+  </g>
+  <g class="ill-line-3" stroke-width="1">
+    <line x1="64" y1="318" x2="650" y2="318" />
+    <line x1="64" y1="257.5" x2="650" y2="257.5" />
+    <line x1="64" y1="197" x2="650" y2="197" />
+    <line x1="64" y1="136.5" x2="650" y2="136.5" />
+    <line x1="64" y1="76" x2="650" y2="76" />
+  </g>
+  <g class="ill-text-3" font-size="13" text-anchor="end">
+    <text x="56" y="322">0</text>
+    <text x="56" y="261.5">2,000</text>
+    <text x="56" y="201">4,000</text>
+    <text x="56" y="140.5">6,000</text>
+    <text x="56" y="80">8,000</text>
+    <text x="56" y="60" text-anchor="end">tasks/s</text>
+  </g>
+  <g class="ill-text-3 ill-mono" font-size="13" text-anchor="middle">
+    <text x="64" y="338">32</text>
+    <text x="181.2" y="338">64</text>
+    <text x="298.4" y="338">128</text>
+    <text x="415.6" y="338">256</text>
+    <text x="532.8" y="338">512</text>
+    <text x="650" y="338">1024</text>
+  </g>
+  <text class="ill-text-3" font-size="13" text-anchor="middle" x="357" y="362">prefetch: tasks one worker may hold at once (log scale)</text>
+  <polyline class="ill-line-2" points="64,298.6 71.1,297.8 78.2,296.9 85.4,296 92.5,295.1 99.6,294.1 106.7,293.1 113.8,292 120.9,290.9 128.1,289.7 135.2,288.5 142.3,287.2 149.4,285.9 156.5,284.5 163.6,283.1 170.8,281.6 177.9,280 185,278.4 192.1,276.7 199.2,274.9 206.4,273.1 213.5,271.1 220.6,269.1 227.7,267 234.8,264.8 241.9,262.5 249.1,260.2 256.2,257.7 263.3,255.1 270.4,252.4 277.5,249.6 284.6,246.6 291.8,243.5 298.9,240.3 306,237 313.1,233.5 320.2,229.9 327.4,226.1 334.5,222.1 341.6,218 348.7,213.7 355.8,209.2 362.9,204.6 370.1,199.7 377.2,194.6 384.3,189.3 391.4,183.8 398.5,178 405.6,172 412.8,165.7 419.9,159.1 427,152.3 434.1,145.2 441.2,137.8 448.4,130 455.5,121.9 462.6,113.5 469.7,104.7 476.8,95.5 483.9,86 491.1,76" stroke-width="2" stroke-dasharray="5 4" />
+  <g class="ill-text-3" font-size="13">
+    <text x="501.1" y="80">reaches 20,480 at 1024</text>
+  </g>
+  <g>
+    <title>prefetch 32: 629 tasks/s measured, 640 predicted; 20,000 tasks in 31.78 s</title>
+    <circle class="ill-bg" cx="64" cy="299" r="7" />
+    <circle class="ill-accent" cx="64" cy="299" r="4.5" />
+  </g>
+  <g>
+    <title>prefetch 64: 1,285 tasks/s measured, 1,280 predicted; 20,000 tasks in 15.56 s</title>
+    <circle class="ill-bg" cx="181.2" cy="279.1" r="7" />
+    <circle class="ill-accent" cx="181.2" cy="279.1" r="4.5" />
+  </g>
+  <g>
+    <title>prefetch 256: 4,831 tasks/s measured, 5,120 predicted; 20,000 tasks in 4.14 s</title>
+    <circle class="ill-bg" cx="415.6" cy="171.9" r="7" />
+    <circle class="ill-accent" cx="415.6" cy="171.9" r="4.5" />
+  </g>
+  <g>
+    <title>prefetch 1024: 7,065 tasks/s measured, 20,480 predicted; 20,000 tasks in 2.83 s</title>
+    <circle class="ill-bg" cx="650" cy="104.3" r="7" />
+    <circle class="ill-accent" cx="650" cy="104.3" r="4.5" />
+  </g>
+  <g class="ill-text ill-mono" font-size="13">
+    <text x="64" y="286" text-anchor="middle">629</text>
+    <text x="172.2" y="269.1" text-anchor="end">1,285</text>
+    <text x="427.6" y="189.9" text-anchor="start">4,831</text>
+    <text x="638" y="109.3" text-anchor="end">7,065</text>
+  </g>
+  <g class="ill-text-2" font-size="13" text-anchor="end">
+    <text x="638" y="134.3">Redis becomes</text>
+    <text x="638" y="151.3">the limit first</text>
+  </g>
+</svg>

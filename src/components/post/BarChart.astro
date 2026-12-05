@@ -11,11 +11,14 @@ interface Props {
   unit: string;
   // What the numbers measure, for the table that screen readers get.
   measure: string;
+  // Show every value with this many decimals, so 0.56 reads 0.560 next to 0.345.
+  decimals?: number;
 }
 
-const { bars, unit, measure } = Astro.props;
+const { bars, unit, measure, decimals } = Astro.props;
 const max = Math.max(...bars.map((b) => b.value));
-const format = (v: number) => v.toLocaleString("en-US");
+const format = (v: number) =>
+  v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 ---
 
 <div class="bar-chart">

@@ -3,8 +3,17 @@ title: "ArdiQ 1.0: I Was Wrong About Celery"
 date: 2026-08-13
 description: "In May I wrote that Celery was the safe default and migrated our backend to it. Three months later Celery broke our async code in production, and we replaced it with the Rust-core queue I'd been building on the side. This is what that cost, and what it taught the queue."
 tags: ["Python", "Rust", "Benchmarks"]
+coverAlt: "Tasks waiting on three lanes, then crossing a dashed line where they start to run"
 draft: false
 ---
+
+import Figure from "../../components/post/Figure.astro";
+import Illustration from "../../components/post/Illustration.astro";
+import BarChart from "../../components/post/BarChart.astro";
+import workerWide from "../../assets/blog/ardiq-1-0-i-was-wrong-about-celery/worker-wide.svg?raw";
+import workerNarrow from "../../assets/blog/ardiq-1-0-i-was-wrong-about-celery/worker-narrow.svg?raw";
+import prefetchWide from "../../assets/blog/ardiq-1-0-i-was-wrong-about-celery/prefetch-wide.svg?raw";
+import prefetchNarrow from "../../assets/blog/ardiq-1-0-i-was-wrong-about-celery/prefetch-narrow.svg?raw";
 
 In May I published [a comparison of Python task
 queues](/blog/celery-is-not-always-the-answer/). I had just migrated our
@@ -145,6 +154,18 @@ That split is also a rule I kept while building it: **Rust is mechanism,
 Python is policy**. Retries, cron, serialization, priorities, anything a user
 configures per task lives in Python. Cron and abort both shipped with zero
 Rust changes, which is the clearest evidence the split is real.
+
+<Figure
+  wide
+  caption="Inside a worker. Everything that talks to Redis runs in Rust, on tokio. Python runs your task and decides what happens to it. The two meet in one place, and the GIL is only held while they do."
+>
+  <Illustration
+    card
+    svg={workerWide}
+    narrow={workerNarrow}
+    label="Inside an ArdiQ worker. Redis holds one stream per priority lane. The Rust core runs on tokio, off the GIL: a producer reads the lanes, highest first, and reclaims dead workers' tasks with XREADGROUP and XAUTOCLAIM; consumers run up to N tasks at once; bookkeeping acks messages and stores results, retries, dead letters and heartbeats. Rust and Python meet at one async callback: Rust passes the task id, payload and number of tries, and Python returns a code, the result and a retry delay. The GIL is held only to start the task and read its result. Python holds your task, the policy that decodes arguments, decides retries and backoff and calls error hooks, and the lifespan and cron scheduler."
+  />
+</Figure>
 
 ---
 
@@ -355,12 +376,14 @@ run at once; this set the *rate*, and the rate was the binding constraint.
 
 One worker, 20,000 no-op tasks, everything else held constant:
 
-| prefetch | drain  | throughput | predicted (`prefetch` / 50 ms) |
-|---------:|-------:|-----------:|-------------------------------:|
-| 32       | 31.78s | 629/s      | 640/s                          |
-| 64       | 15.56s | 1,285/s    | 1,280/s                        |
-| 256      | 4.14s  | 4,831/s    | 5,120/s                        |
-| 1024     | 2.83s  | 7,065/s    | 20,480/s (Redis binds first)   |
+<Figure caption="Each dot is one worker draining 20,000 no-op tasks at a different prefetch. The dashed line is the most a 50 ms sleep allows, prefetch divided by 50 ms. They match until 1024, where Redis becomes the limit first.">
+  <Illustration
+    card
+    svg={prefetchWide}
+    narrow={prefetchNarrow}
+    label="Throughput against prefetch for one worker draining 20,000 no-op tasks. Measured: 629 tasks per second at prefetch 32, 1,285 at 64, 4,831 at 256 and 7,065 at 1024. Prefetch divided by 50 ms predicts 640, 1,280, 5,120 and 20,480. The measurements follow the prediction until 1024, where Redis becomes the limit."
+  />
+</Figure>
 
 Throughput tracks the arithmetic until Redis becomes the limit, which is the
 proof: the number was the sleep. Not the core, not Redis, not the task body,
@@ -470,14 +493,21 @@ task.
 Turn that noop column into milliseconds of overhead per task, which is what it
 actually measures:
 
-| Queue     | Overhead per task |
-|-----------|------------------:|
-| **ArdiQ** | **0.345 ms**      |
-| Taskiq    | 0.488 ms          |
-| Dramatiq  | 0.560 ms          |
-| Streaq    | 0.848 ms          |
-| Celery    | 1.161 ms          |
-| arq       | 1.268 ms          |
+<Figure caption="What each queue spends moving one task that does nothing, from the same run as the table above. Lower is better.">
+  <BarChart
+    measure="Overhead per task"
+    unit="ms"
+    decimals={3}
+    bars={[
+      { label: "ArdiQ", value: 0.345, highlight: true },
+      { label: "Taskiq", value: 0.488 },
+      { label: "Dramatiq", value: 0.56 },
+      { label: "Streaq", value: 0.848 },
+      { label: "Celery", value: 1.161 },
+      { label: "arq", value: 1.268 },
+    ]}
+  />
+</Figure>
 
 **ArdiQ crosses the Rust/Python boundary twice per task and still spends less
 per task than the pure-Python queues that never cross anything.**

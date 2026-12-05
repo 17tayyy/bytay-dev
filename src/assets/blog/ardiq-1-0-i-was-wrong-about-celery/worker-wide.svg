@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 540" aria-hidden="true">
+  <defs>
+    <marker id="worker-wide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ill-fill-2" d="M0 0 L10 5 L0 10 Z" />
+    </marker>
+    <marker id="worker-wide-arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="ill-accent" d="M0 0 L10 5 L0 10 Z" />
+    </marker>
+  </defs>
+
+  <!-- Redis -->
+  <g stroke-width="1.5">
+    <rect class="ill-paper" x="1" y="1" width="918" height="82" rx="6" />
+    <rect class="ill-line-3" x="1" y="1" width="918" height="82" rx="6" />
+  </g>
+  <text class="ill-text" x="20" y="36" font-size="16" font-weight="500">Redis</text>
+  <text class="ill-text-3" x="20" y="58" font-size="13">a stream per lane</text>
+  <g class="ill-text-2 ill-mono" font-size="12" text-anchor="end">
+    <text x="236" y="24">high</text>
+    <text x="236" y="46">default</text>
+    <text x="236" y="68">low</text>
+  </g>
+  <g class="ill-line-3" stroke-width="1.5">
+    <line x1="248" y1="20" x2="896" y2="20" />
+    <line x1="248" y1="42" x2="896" y2="42" />
+    <line x1="248" y1="64" x2="896" y2="64" />
+  </g>
+  <g class="ill-fill-2" opacity="0.55">
+    <rect x="262" y="14" width="10" height="12" rx="2" />
+    <rect x="280" y="14" width="10" height="12" rx="2" />
+    <rect x="262" y="36" width="10" height="12" rx="2" />
+    <rect x="280" y="36" width="10" height="12" rx="2" />
+    <rect x="298" y="36" width="10" height="12" rx="2" />
+    <rect x="316" y="36" width="10" height="12" rx="2" />
+    <rect x="334" y="36" width="10" height="12" rx="2" />
+    <rect x="262" y="58" width="10" height="12" rx="2" />
+    <rect x="280" y="58" width="10" height="12" rx="2" />
+    <rect x="298" y="58" width="10" height="12" rx="2" />
+  </g>
+
+  <!-- Redis to and from the core -->
+  <g class="ill-line-2" stroke-width="1.5" marker-end="url(#worker-wide-arrow)">
+    <line x1="270" y1="90" x2="270" y2="180" />
+    <line x1="760" y1="180" x2="760" y2="90" />
+  </g>
+  <g class="ill-text-2 ill-mono" font-size="12">
+    <text x="282" y="134">XREADGROUP</text>
+    <text x="282" y="152">XAUTOCLAIM</text>
+    <text x="748" y="134" text-anchor="end">XACK</text>
+  </g>
+  <text class="ill-text-3" x="748" y="152" font-size="12" text-anchor="end">results, retries</text>
+
+  <!-- Rust core -->
+  <rect class="ill-line-3" x="1" y="112" width="918" height="172" rx="6" stroke-width="1.5" />
+  <text class="ill-text" x="20" y="140" font-size="16" font-weight="500">Rust core</text>
+  <text class="ill-text-3" x="20" y="162" font-size="13">mechanism, on tokio, off the GIL</text>
+  <g stroke-width="1.5">
+    <rect class="ill-paper" x="20" y="188" width="280" height="80" rx="6" />
+    <rect class="ill-line-3" x="20" y="188" width="280" height="80" rx="6" />
+    <rect class="ill-paper" x="320" y="188" width="280" height="80" rx="6" />
+    <rect class="ill-line-2" x="320" y="188" width="280" height="80" rx="6" />
+    <rect class="ill-paper" x="620" y="188" width="280" height="80" rx="6" />
+    <rect class="ill-line-3" x="620" y="188" width="280" height="80" rx="6" />
+  </g>
+  <g font-size="13">
+    <text class="ill-text" x="36" y="214" font-size="15" font-weight="500">Producer</text>
+    <text class="ill-text-3" x="36" y="236">reads the lanes, highest first,</text>
+    <text class="ill-text-3" x="36" y="254">and reclaims dead workers' tasks</text>
+    <text class="ill-text" x="336" y="214" font-size="15" font-weight="500">Consumers</text>
+    <text class="ill-text-3" x="336" y="236">run up to N tasks at once</text>
+    <text class="ill-text-3" x="336" y="254">and await each coroutine</text>
+    <text class="ill-text" x="636" y="214" font-size="15" font-weight="500">Bookkeeping</text>
+    <text class="ill-text-3" x="636" y="236">acks, results, retries,</text>
+    <text class="ill-text-3" x="636" y="254">dead letters, heartbeats</text>
+  </g>
+
+  <!-- The boundary -->
+  <line class="ill-line-accent" x1="1" y1="328" x2="919" y2="328" stroke-width="1.5" stroke-dasharray="6 5" />
+  <g class="ill-line-accent" stroke-width="2" marker-end="url(#worker-wide-arrow-accent)">
+    <line x1="440" y1="274" x2="440" y2="428" />
+    <line x1="480" y1="428" x2="480" y2="274" />
+  </g>
+  <g class="ill-text-2 ill-mono" font-size="12">
+    <text x="428" y="306" text-anchor="end">task_id, payload, tries</text>
+    <text x="492" y="306">code, result, retry delay</text>
+  </g>
+  <g font-size="13">
+    <text class="ill-text-2" x="20" y="352">One async callback, the only place they meet</text>
+    <text class="ill-text-2" x="900" y="352" text-anchor="end">The GIL is held only to start a task and read its result</text>
+  </g>
+
+  <!-- Python -->
+  <rect class="ill-line-3" x="1" y="368" width="918" height="171" rx="6" stroke-width="1.5" />
+  <text class="ill-text" x="20" y="396" font-size="16" font-weight="500">Python</text>
+  <text class="ill-text-3" x="20" y="418" font-size="13">policy, and your code</text>
+  <g stroke-width="1.5">
+    <rect class="ill-paper" x="20" y="436" width="280" height="80" rx="6" />
+    <rect class="ill-line-3" x="20" y="436" width="280" height="80" rx="6" />
+    <rect class="ill-paper" x="320" y="436" width="280" height="80" rx="6" />
+    <rect class="ill-line-2" x="320" y="436" width="280" height="80" rx="6" />
+    <rect class="ill-paper" x="620" y="436" width="280" height="80" rx="6" />
+    <rect class="ill-line-3" x="620" y="436" width="280" height="80" rx="6" />
+  </g>
+  <g font-size="13">
+    <text class="ill-text" x="36" y="462" font-size="15" font-weight="500">Lifespan and cron</text>
+    <text class="ill-text-3" x="36" y="484">opens what tasks share once,</text>
+    <text class="ill-text-3" x="36" y="502">enqueues cron tasks on time</text>
+    <text class="ill-text" x="336" y="462" font-size="15" font-weight="500">Your task</text>
+    <text class="ill-text-2 ill-mono" x="336" y="484" font-size="12">async def send_welcome(...)</text>
+    <text class="ill-text-3" x="336" y="502">plain Python, runs as written</text>
+    <text class="ill-text" x="636" y="462" font-size="15" font-weight="500">Policy</text>
+    <text class="ill-text-3" x="636" y="484">decodes arguments, decides retries</text>
+    <text class="ill-text-3" x="636" y="502">and backoff, calls error hooks</text>
+  </g>
+</svg>
