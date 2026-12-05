@@ -11,16 +11,16 @@
       "role": "Co-Founder & CTO",
       "company": "Intake · Lanzadera",
       "location": "Valencia",
-      "period": "April 2026 – present",
-      "description": "AI helpdesk for B2B companies: an AI agent that answers their customers on WhatsApp, web chat and email, with a shared inbox and help center. In production with paying customers.",
+      "period": "March 2026 – present",
+      "description": "AI helpdesk for B2B companies: an AI agent that answers their customers on WhatsApp, web chat and email, with a shared inbox and help center. It has paying customers.",
       "bullets": [
-        "Built and operate the backend, AI agent and AWS infrastructure end to end, shipping 240+ production releases in 7 months across 3 services behind a 6,500+ test suite and a PR-gated CI/CD pipeline.",
+        "Built and operate the backend, AI agent and AWS infrastructure end to end, across 3 services, with every change tested and shipped through a PR-gated CI/CD pipeline.",
         "Built the agentic support system: a Claude tool-calling loop over each company's knowledge base (RAG) and its own APIs, with guardrails and human handoff, answering customers on WhatsApp, web chat and email.",
         "Designed the evaluation pipeline that gates every AI change (LLM-as-judge on real conversations, retrieval benchmarks, blind model comparisons), used to choose, tune and migrate models.",
         "Implemented the Model Context Protocol on both sides: an MCP server with its own OAuth 2.1 authorization server, and an MCP client that connects customers' own tools to the agent.",
         "Built channel and business integrations as a separate service: WhatsApp Business as a verified Meta Tech Provider, Slack, email, Shopify, HubSpot, and public APIs for Zapier and Make.",
         "Brought the live AWS estate (ECS Fargate, RDS, ElastiCache, CloudFront) under Terraform by import with zero recreated resources, and added monitoring, alerting and backups.",
-        "Replaced Celery in production with ArdiQ, my own Rust-core task queue, which now runs every background job.",
+        "Replaced Celery with ArdiQ, my own Rust-core task queue, which now runs every background job.",
         "Run recurring security audits covering multi-tenant isolation, access control, container hardening and PII scrubbing."
       ],
       "tags": [
@@ -40,15 +40,16 @@
       ]
     },
     {
-      "role": "Full Stack Developer Intern",
+      "role": "Full Stack Developer (part-time)",
       "company": "Moodest",
       "location": "Mataró",
       "period": "September 2025 – April 2026",
       "description": "B2B SaaS AI platform for HR: intelligent helpdesk with conversational agent and people analytics.",
       "bullets": [
+        "Owned the technical side of the product end to end, from architecture to deployment.",
         "Developed a FastAPI REST API integrating with a time-tracking platform of 300,000+ users, covering authentication, role management and KPIs.",
         "Built 4 channel integrations for the conversational agent, including Slack and Microsoft Teams, from protocol design to deployment.",
-        "Led development of the people analytics dashboard (Angular, TypeScript, NestJS) and managed Docker and Nginx production deployments on a self-hosted server."
+        "Led development of the people analytics dashboard (Angular, TypeScript, NestJS) and ran its Docker and Nginx deployments on a self-hosted server."
       ],
       "tags": [
         "TypeScript",
@@ -68,10 +69,20 @@
       "name": "ArdiQ",
       "stack": "Rust / Python / PyO3 / Tokio / Redis Streams",
       "status": "active",
-      "description": "Open-source task queue for Python with a Rust core that runs the worker loop and all Redis I/O off the GIL; published on PyPI (v1.2, MIT) and running in production at Intake. Leads CPU-bound and dispatch throughput in a public, reproducible benchmark against Celery, ARQ, Dramatiq, Taskiq and Streaq, enqueuing 81,000 tasks/s on 33 MB of memory.",
+      "description": "Open-source task queue for Python with a Rust core that runs the worker loop and all Redis I/O off the GIL; published on PyPI (v1.2, MIT) and running every background job at Intake. Leads CPU-bound and dispatch throughput in a public, reproducible benchmark against Celery, ARQ, Dramatiq, Taskiq and Streaq, enqueuing 81,000 tasks/s on 33 MB of memory.",
       "link": {
         "label": "github",
         "url": "https://github.com/17tayyy/ardiq"
+      }
+    },
+    {
+      "name": "Mothlog",
+      "stack": "Go / PostgreSQL / SQLite / Angular / MCP",
+      "status": "active",
+      "description": "Self-hosted, open-source (Apache-2.0) error tracker that speaks the Sentry protocol, with an MCP server so coding agents can fix what breaks. It has caught Intake's backend errors since November 2026.",
+      "link": {
+        "label": "github",
+        "url": "https://github.com/intake-es/mothlog"
       }
     },
     {
@@ -85,11 +96,21 @@
       }
     },
     {
+      "name": "kamar",
+      "stack": "Go",
+      "status": "active",
+      "description": "My own software factory: coding agents work on issues in parallel, each in its own worktree; checks and a reviewer agent gate every change, which lands as a draft pull request. Private for now, open-sourcing soon.",
+      "link": null
+    },
+    {
       "name": "Uatu",
       "stack": "Python / FastAPI / PostGIS / NumPy / Sentinel-1 SAR",
-      "status": "active",
-      "description": "Dark-vessel detection on the Spanish coast: pairs Sentinel-1 radar detections with recorded AIS to find ships that are not broadcasting, running 24/7 and tracking about 1,300 vessels an hour.",
-      "link": null
+      "status": "",
+      "description": "Dark-vessel detection on the Spanish coast: paired Sentinel-1 radar detections with recorded AIS to find ships that were not broadcasting; ran 24/7 for several weeks, tracking about 1,300 vessels an hour.",
+      "link": {
+        "label": "github",
+        "url": "https://github.com/17tayyy/uatu"
+      }
     },
     {
       "name": "Zona 14",

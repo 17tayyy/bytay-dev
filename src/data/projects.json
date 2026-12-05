@@ -17,6 +17,13 @@
     ]
   },
   {
+    "name": "Mothlog",
+    "role": "Creator",
+    "description": "Mothlog is a self-hosted error tracker that speaks the Sentry protocol, so any Sentry SDK works with it by changing only the DSN. Its MCP server lets a coding agent find an error, read its whole context, fix it, leave a comment and mark it resolved, and everything the agent does shows in the issue's history. It is a single Go binary with the UI inside, on Postgres or one SQLite file, open source under Apache-2.0, and it has caught Intake's backend errors since November 2026.",
+    "tags": ["Go", "PostgreSQL", "SQLite", "MCP"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/intake-es/mothlog" }]
+  },
+  {
     "name": "wong",
     "role": "Creator",
     "description": "wong is an external brain for coding agents. It puts Claude Code's memory in one place shared by every repo of a project, keeps a copy on each machine synced through your own server, and checks every note against the files, commits and issues it cites, so the agent finds out which notes went stale and fixes them. It comes with a dashboard to see and undo every change, an MCP server, and the brain opens as an Obsidian vault.",
@@ -25,6 +32,13 @@
       { "label": "Website", "url": "https://wong.bytay.dev" },
       { "label": "GitHub", "url": "https://github.com/17tayyy/wong" }
     ]
+  },
+  {
+    "name": "Uatu",
+    "role": "Creator",
+    "description": "Uatu looked for dark vessels on the Spanish coast: ships that Sentinel-1's radar saw but that were not broadcasting AIS. It recorded AIS for the whole coast, placed every vessel where the radar saw it at that instant, paired the two and named the ships left over, and it flagged sanctioned tankers sailing under new names, ship-to-ship meetings and vessels idling over submarine cables. It ran 24/7 on a homelab for several weeks from October 2026, tracking about 1,300 vessels an hour.",
+    "tags": ["Python", "PostGIS", "NumPy", "Sentinel-1"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/17tayyy/uatu" }]
   },
   {
     "name": "Zona 14",
