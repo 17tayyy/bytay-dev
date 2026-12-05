@@ -4,8 +4,18 @@ date: 2026-06-09
 slug: writing-python-extensions-in-rust-pyo3
 description: "PyO3 from the brain of a Python dev learning Rust: where the two languages disagree, what hurts first, and what stuck."
 tags: ["Python", "Rust"]
+coverAlt: "Four long bars, each with two short orange slices: the moments a Rust loop holds the Python interpreter"
 draft: false
 ---
+
+import Figure from "../../components/post/Figure.astro";
+import Illustration from "../../components/post/Illustration.astro";
+import layoutWide from "../../assets/blog/writing-python-extensions-in-rust-pyo3/layout-wide.svg?raw";
+import layoutNarrow from "../../assets/blog/writing-python-extensions-in-rust-pyo3/layout-narrow.svg?raw";
+import boundaryWide from "../../assets/blog/writing-python-extensions-in-rust-pyo3/boundary-wide.svg?raw";
+import boundaryNarrow from "../../assets/blog/writing-python-extensions-in-rust-pyo3/boundary-narrow.svg?raw";
+import gilWide from "../../assets/blog/writing-python-extensions-in-rust-pyo3/gil-wide.svg?raw";
+import gilNarrow from "../../assets/blog/writing-python-extensions-in-rust-pyo3/gil-narrow.svg?raw";
 
 I've been writing Python for years and Rust for months. Most of those months went into Ardiq, a task queue for Python with a Rust core, and this post is what building it did to how I think about Python.
 
@@ -44,6 +54,16 @@ python-source = "."
 `manifest-path` points maturin at the Rust crate, `python-source = "."` tells it the Python package sits at the repo root, and `module-name` is the line that matters: the compiled Rust lands inside the Python package as `ardiq._core`, with a leading underscore. That underscore is a decision, not a convention. The Rust core is private. Nobody imports it directly; the public API (`Ardiq`, `@app.task`, `Job`) is plain Python sitting on top, and it's the only thing users see. The engine is Rust, the face is Python. That split is the same idea as the single small surface from the last section, now expressed in the file tree.
 
 The other line worth pausing on is `abi3-py39`. Without it, you ship one wheel per Python version. With it, you compile against Python's stable ABI and ship one wheel that works from 3.9 onward: far less CI pain, far fewer artifacts. (Ardiq still declares a higher `requires-python` for unrelated reasons, but the wheel itself is forward-compatible.)
+
+<Figure caption="One repo, two languages. maturin compiles the Rust crate into ardiq._core and packages it inside the Python package, in one wheel for Python 3.9 and later. Your code only imports the plain Python API on top.">
+  <Illustration
+    card
+    plain
+    svg={layoutWide}
+    narrow={layoutNarrow}
+    label="The repo holds a Python package, ardiq/, and a Rust crate, core/. maturin packages the first and compiles the second into one wheel for Python 3.9 and later, where the public ardiq module, with Ardiq, app.task and Job, calls the private compiled ardiq._core. Your code imports ardiq only."
+  />
+</Figure>
 
 Day to day the loop is uv: `uv sync` to set everything up, and after touching the Rust core, `uv sync --reinstall-package ardiq` to rebuild it: the same uv-based toolchain I wrote about _[here](https://bytay.dev/blog/python-toolchain-uv-ruff-ty/)_. Edit Rust, rebuild, the change shows up in Python. That's the whole cycle, and it's fast enough that you forget there's a compiler in the loop, until the compiler starts having opinions, which is the next section.
 
@@ -99,6 +119,16 @@ PyBytes::new(py, &bytes).into_any().unbind()
 
 And here's the thing I didn't appreciate until I'd written a lot of these: that materialization is a *copy*. Extracting a `String` or a `Vec<u8>` doesn't borrow Python's memory; it allocates fresh Rust memory and copies the bytes over. In a task queue, every payload crosses that boundary twice, in as arguments and out as a result, and the copy is real work that Python had simply never shown me. I'll come back to that in the last section, because it changed how I read my own Python.
 
+<Figure caption="Every value that crosses the boundary becomes a new value on the other side. A conversion that fails raises a Python exception before your function runs, and bytes are copied in both directions.">
+  <Illustration
+    card
+    plain
+    svg={boundaryWide}
+    narrow={boundaryNarrow}
+    label="Python on the left, Rust on the right. A string extracted as an i64 fails at the boundary, raises a TypeError in Python, and the Rust function never runs. Python bytes extracted into a Vec of u8 are allocated and copied, and a Vec of u8 turned into Python bytes with PyBytes::new is copied again."
+  />
+</Figure>
+
 ## Where it starts to hurt
 
 The first three sections are the part PyO3 makes easy. This is the part it makes honest. Three Python instincts of mine broke here, and each one broke in a way that taught me something I couldn't unlearn afterward.
@@ -150,6 +180,16 @@ let future = Python::attach(|py| -> PyResult<_> {
 ```
 
 Inside that closure, `py` is your permission slip. Building the `bytes` object needs it, binding the callback needs it, calling it needs it. The instant the closure returns, the token is gone and the loop runs free again. The thing I'd treated as an invisible global for years is now a scoped, visible resource I pick up and put down on purpose.
+
+<Figure caption="Two tasks through the worker. The Rust loop runs without a Python token and attaches only to start a task and to read its result. The callback is stored owned, as a Py<PyAny>, and bound only for the moment it is called.">
+  <Illustration
+    card
+    plain
+    svg={gilWide}
+    narrow={gilNarrow}
+    label="A timeline. The Rust worker loop runs the whole time, off the interpreter. A Python token exists only in four short windows: starting task A, starting task B, reading A's result and reading B's result. The callback is stored once as an owned Py of PyAny and lives as long as the worker; a Bound handle to it exists only in the two windows where a task starts."
+  />
+</Figure>
 
 Two footnotes. If you find `Python::with_gil` in a tutorial, that's the same call under its old name; it's `attach` now, because with free-threaded Python "holding the GIL" isn't universal anymore and "attached to the interpreter" is the accurate idea. And that last line, `into_future_with_locals`, is the bridge between Rust's async and Python's; I'm deliberately not unpacking it here: it's a post of its own.
 

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" aria-hidden="true">
+  <defs>
+    <pattern id="pyo3-cover-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle class="ill-fill-2" cx="2" cy="2" r="1.2" opacity="0.35" />
+    </pattern>
+  </defs>
+  <rect class="ill-bg" width="1200" height="630" />
+  <rect width="1200" height="630" fill="url(#pyo3-cover-dots)" />
+  <rect class="ill-paper" x="150" y="110" width="900" height="410" rx="6" />
+  <rect class="ill-line-3" x="150" y="110" width="900" height="410" rx="6" stroke-width="1.5" />
+  <rect class="fig-bar-2" x="230" y="189" width="740" height="36" rx="8" />
+  <rect class="fig-bar" x="285.36" y="189" width="48" height="36" rx="8" />
+  <rect class="fig-bar" x="610.6" y="189" width="48" height="36" rx="8" />
+  <rect class="fig-bar-2" x="230" y="261" width="740" height="36" rx="8" />
+  <rect class="fig-bar" x="396.08" y="261" width="48" height="36" rx="8" />
+  <rect class="fig-bar" x="721.3199999999999" y="261" width="48" height="36" rx="8" />
+  <rect class="fig-bar-2" x="230" y="333" width="740" height="36" rx="8" />
+  <rect class="fig-bar" x="492.96" y="333" width="48" height="36" rx="8" />
+  <rect class="fig-bar" x="825.12" y="333" width="48" height="36" rx="8" />
+  <rect class="fig-bar-2" x="230" y="405" width="740" height="36" rx="8" />
+  <rect class="fig-bar" x="333.8" y="405" width="48" height="36" rx="8" />
+  <rect class="fig-bar" x="665.96" y="405" width="48" height="36" rx="8" />
+</svg>

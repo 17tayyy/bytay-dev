@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 188" aria-hidden="true">
+  <defs><marker id="pyo3-layout-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrow" d="M2 1L8 5L2 9" /></marker></defs>
+  <rect class="fig-panel" x="1" y="1" width="180" height="185" rx="8" />
+  <text class="fig-panel-title" x="17" y="27">The repo</text>
+  <rect class="fig-panel" x="261" y="1" width="220" height="185" rx="8" />
+  <text class="fig-panel-title" x="277" y="27">One wheel, Python 3.9+</text>
+  <text class="fig-strong" x="221" y="27" text-anchor="middle">maturin</text>
+  <path class="fig-arrow" d="M173 65 H269" marker-end="url(#pyo3-layout-arrow)" />
+  <text class="fig-label" x="221" y="57" text-anchor="middle">packaged</text>
+  <path class="fig-arrow" d="M173 145 H269" marker-end="url(#pyo3-layout-arrow)" />
+  <text class="fig-label" x="221" y="137" text-anchor="middle">compiled</text>
+  <path class="fig-arrow" d="M371 95 V113" marker-end="url(#pyo3-layout-arrow)" />
+  <text class="fig-label" x="379" y="109" text-anchor="start">calls</text>
+  <path class="fig-arrow" d="M553 65 H473" marker-end="url(#pyo3-layout-arrow)" />
+  <g class="fig-node fig-blue"><rect x="17" y="41" width="148" height="48" rx="6" /><text class="fig-code" x="91" y="62" text-anchor="middle">ardiq/</text><text class="fig-sub" x="91" y="79" text-anchor="middle">Python package</text></g>
+  <g class="fig-node fig-orange"><rect x="17" y="121" width="148" height="48" rx="6" /><text class="fig-code" x="91" y="142" text-anchor="middle">core/</text><text class="fig-sub" x="91" y="159" text-anchor="middle">Rust crate</text></g>
+  <g class="fig-node fig-blue"><rect x="277" y="41" width="188" height="48" rx="6" /><text class="fig-code" x="371" y="62" text-anchor="middle">ardiq</text><text class="fig-sub" x="371" y="79" text-anchor="middle">Ardiq, @app.task, Job</text></g>
+  <g class="fig-node fig-orange"><rect x="277" y="121" width="188" height="48" rx="6" /><text class="fig-code" x="371" y="142" text-anchor="middle">ardiq._core</text><text class="fig-sub" x="371" y="159" text-anchor="middle">compiled Rust, private</text></g>
+  <g class="fig-node fig-neutral"><rect x="561" y="41" width="118" height="48" rx="6" /><text x="620" y="62" text-anchor="middle">Your code</text><text class="fig-sub" x="620" y="79" text-anchor="middle"><tspan class="fig-code-label">import ardiq</tspan></text></g>
+</svg>
