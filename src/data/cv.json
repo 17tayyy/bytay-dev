@@ -126,7 +126,7 @@
       "name": "Security research and LLM benchmarks",
       "stack": "Web security / Python",
       "status": "",
-      "description": "Found and responsibly disclosed an IDOR chain leading to full account takeover in the internship platform used by every vocational student in Catalonia (200,000+ students); patched. Benchmarked Claude Haiku 5.5 over 960 support conversations, showing that disabling thinking made the agent miss 25% of required human handoffs versus 0% at low effort.",
+      "description": "Found and responsibly disclosed an IDOR chain leading to full account takeover in the internship platform used by every vocational student in Catalonia (200,000+ students); patched. Benchmarked Claude Haiku 5.5 on hundreds of support conversations, showing that disabling thinking made the agent miss 25% of required human handoffs versus 0% at low effort.",
       "link": {
         "label": "Blog",
         "url": "https://bytay.dev/blog/"
