@@ -1,69 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" aria-hidden="true">
-  <defs>
-    <marker id="loop-wide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="ill-fill-2" d="M0 0 L10 5 L0 10 Z" />
-    </marker>
-  </defs>
-
-  <g stroke-width="1.5">
-    <rect class="ill-paper" x="20" y="30" width="200" height="72" rx="6" />
-    <rect class="ill-line-3" x="20" y="30" width="200" height="72" rx="6" />
-    <rect class="ill-accent-dim" x="360" y="30" width="200" height="72" rx="6" />
-    <rect class="ill-line-accent" x="360" y="30" width="200" height="72" rx="6" />
-    <rect class="ill-paper" x="700" y="30" width="200" height="72" rx="6" />
-    <rect class="ill-line-3" x="700" y="30" width="200" height="72" rx="6" />
-
-    <rect class="ill-paper" x="360" y="200" width="200" height="72" rx="6" />
-    <rect class="ill-line-2" x="360" y="200" width="200" height="72" rx="6" />
-    <rect class="ill-paper" x="712" y="212" width="200" height="72" rx="6" />
-    <rect class="ill-line-3" x="712" y="212" width="200" height="72" rx="6" />
-    <rect class="ill-paper" x="706" y="206" width="200" height="72" rx="6" />
-    <rect class="ill-line-3" x="706" y="206" width="200" height="72" rx="6" />
-    <rect class="ill-paper" x="700" y="200" width="200" height="72" rx="6" />
-    <rect class="ill-line-2" x="700" y="200" width="200" height="72" rx="6" />
-
-    <rect class="ill-paper" x="360" y="370" width="200" height="72" rx="6" />
-    <rect class="ill-line-3" x="360" y="370" width="200" height="72" rx="6" />
-    <rect class="ill-paper" x="700" y="370" width="200" height="72" rx="6" />
-    <rect class="ill-line-3" x="700" y="370" width="200" height="72" rx="6" />
-  </g>
-
-  <g text-anchor="middle">
-    <text class="ill-text" x="120" y="62" font-size="16" font-weight="500">Your app</text>
-    <text class="ill-text-3" x="120" y="84" font-size="13">any Sentry SDK</text>
-    <text class="ill-text" x="460" y="62" font-size="16" font-weight="500">Mothlog</text>
-    <text class="ill-text-3" x="460" y="84" font-size="13">issues, releases, history</text>
-    <text class="ill-text" x="800" y="62" font-size="16" font-weight="500">Your team</text>
-    <text class="ill-text-3" x="800" y="84" font-size="13">Slack, Linear</text>
-    <text class="ill-text" x="460" y="232" font-size="16" font-weight="500">Orchestrator</text>
-    <text class="ill-text-3" x="460" y="254" font-size="13">watches Mothlog</text>
-    <text class="ill-text" x="800" y="232" font-size="16" font-weight="500">Agents</text>
-    <text class="ill-text-3" x="800" y="254" font-size="13">each in its own worktree</text>
-    <text class="ill-text" x="800" y="402" font-size="16" font-weight="500">Pull request</text>
-    <text class="ill-text-3" x="800" y="424" font-size="13">tests and review passed</text>
-    <text class="ill-text" x="460" y="402" font-size="16" font-weight="500">You</text>
-    <text class="ill-text-3" x="460" y="424" font-size="13">review and merge</text>
-  </g>
-
-  <g class="ill-line-2" stroke-width="1.5" marker-end="url(#loop-wide-arrow)">
-    <line x1="226" y1="66" x2="352" y2="66" />
-    <line x1="566" y1="66" x2="692" y2="66" />
-    <line x1="420" y1="110" x2="420" y2="192" />
-    <path d="M520 110 V150 H780 V192" marker-start="url(#loop-wide-arrow)" />
-    <line x1="566" y1="236" x2="692" y2="236" />
-    <line x1="800" y1="292" x2="800" y2="362" />
-    <line x1="694" y1="406" x2="568" y2="406" />
-    <path d="M354 406 H120 V110" />
-  </g>
-
-  <g font-size="13">
-    <text class="ill-text-2" x="289" y="56" text-anchor="middle">errors, releases</text>
-    <text class="ill-text-2" x="629" y="56" text-anchor="middle">alerts</text>
-    <text class="ill-text-2" x="408" y="156" text-anchor="end">new issues</text>
-    <text class="ill-text-2" x="650" y="142" text-anchor="middle">MCP</text>
-    <text class="ill-text-3" x="650" y="170" text-anchor="middle">read, comment, resolve</text>
-    <text class="ill-text-2" x="629" y="226" text-anchor="middle">a task per issue</text>
-    <text class="ill-text-2" x="812" y="332">the fix</text>
-    <text class="ill-text-2" x="237" y="396" text-anchor="middle">a new release</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 313" aria-hidden="true">
+  <defs><marker id="loop-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrow" d="M2 1L8 5L2 9" /></marker></defs>
+  <path class="fig-arrow" d="M159 29 H252" marker-end="url(#loop-arrow)" />
+  <text class="fig-label" x="205.5" y="21" text-anchor="middle">errors, releases</text>
+  <path class="fig-arrow" d="M418 29 H511" marker-end="url(#loop-arrow)" />
+  <text class="fig-label" x="464.5" y="21" text-anchor="middle">alerts</text>
+  <path class="fig-arrow" d="M335 65 V120" marker-end="url(#loop-arrow)" />
+  <text class="fig-label" x="327" y="96.5" text-anchor="end">new issues</text>
+  <path class="fig-arrow" d="M594 122 V92 H367 V65" marker-start="url(#loop-arrow)" marker-end="url(#loop-arrow)" />
+  <text class="fig-label" x="480.5" y="85" text-anchor="middle">MCP: read, comment, resolve</text>
+  <path class="fig-arrow" d="M418 156 H511" marker-end="url(#loop-arrow)" />
+  <text class="fig-label" x="464.5" y="148" text-anchor="middle">a task per issue</text>
+  <path class="fig-arrow" d="M594 200 V247" marker-end="url(#loop-arrow)" />
+  <text class="fig-label" x="602" y="228.5" text-anchor="start">the fix</text>
+  <path class="fig-arrow" d="M511 283 H418" marker-end="url(#loop-arrow)" />
+  <path class="fig-arrow" d="M252 283 H76 V65" marker-end="url(#loop-arrow)" />
+  <text class="fig-label" x="172" y="275" text-anchor="middle">a new release</text>
+  <g class="fig-node fig-neutral"><rect x="1" y="1" width="150" height="56" rx="6" /><text x="76" y="25" text-anchor="middle">Your app</text><text class="fig-sub" x="76" y="43" text-anchor="middle">any Sentry SDK</text></g>
+  <g class="fig-node fig-orange"><rect x="260" y="1" width="150" height="56" rx="6" /><text x="335" y="25" text-anchor="middle">Mothlog</text><text class="fig-sub" x="335" y="43" text-anchor="middle">issues, releases, history</text></g>
+  <g class="fig-node fig-violet"><rect x="519" y="1" width="150" height="56" rx="6" /><text x="594" y="25" text-anchor="middle">Your team</text><text class="fig-sub" x="594" y="43" text-anchor="middle">Slack, Linear</text></g>
+  <g class="fig-node fig-green"><rect x="260" y="128" width="150" height="56" rx="6" /><text x="335" y="152" text-anchor="middle">Orchestrator</text><text class="fig-sub" x="335" y="170" text-anchor="middle">watches Mothlog</text></g>
+  <g class="fig-node fig-green"><rect x="527" y="136" width="150" height="56" rx="6" /><rect x="523" y="132" width="150" height="56" rx="6" /><rect x="519" y="128" width="150" height="56" rx="6" /><text x="594" y="152" text-anchor="middle">Agents</text><text class="fig-sub" x="594" y="170" text-anchor="middle">each in its own worktree</text></g>
+  <g class="fig-node fig-violet"><rect x="260" y="255" width="150" height="56" rx="6" /><text x="335" y="279" text-anchor="middle">You</text><text class="fig-sub" x="335" y="297" text-anchor="middle">review and merge</text></g>
+  <g class="fig-node fig-neutral"><rect x="519" y="255" width="150" height="56" rx="6" /><text x="594" y="279" text-anchor="middle">Pull request</text><text class="fig-sub" x="594" y="297" text-anchor="middle">tests and review passed</text></g>
 </svg>

@@ -160,11 +160,11 @@ review it and merge it, and when that release goes out, Mothlog marks the issue
 as resolved.
 
 <Figure
-  wide
   caption="How an error moves. The app reports it, Mothlog alerts the team, and the orchestrator puts an agent on it. The agent works through the MCP and opens a pull request. Once I merge it, the next release resolves the issue."
 >
   <Illustration
     card
+    plain
     svg={loopWide}
     narrow={loopNarrow}
     label="Your app sends errors and releases to Mothlog. Mothlog alerts your team on Slack or Linear. An orchestrator watches Mothlog for new issues and gives each one to an agent in its own worktree. The agents read, comment on and resolve issues in Mothlog through the MCP, and send the fix as a pull request. You review and merge it, and the new release goes back to your app."

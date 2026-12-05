@@ -817,6 +817,8 @@ ol {
 .ill .fig-arrow { fill: none; stroke: var(--fig-arrow); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
 .ill .fig-label { fill: var(--text-2); font-family: var(--font-sans); font-size: 12px; }
 .ill .fig-note { fill: var(--text-3); font-family: var(--font-sans); font-size: 12px; }
+.ill .fig-neutral rect { fill: var(--bg); stroke: var(--border-2); }
+.ill .fig-neutral text { fill: var(--text); }
 .ill .fig-blue rect { fill: var(--fig-blue-fill); stroke: var(--fig-blue-line); }
 .ill .fig-blue text { fill: var(--fig-blue-text); }
 .ill .fig-node .fig-sub { fill: var(--text-2); font-size: 12px; font-weight: 400; }
