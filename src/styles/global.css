@@ -17,6 +17,22 @@
   --accent: #f97316;
   --accent-dim: rgba(249, 115, 22, 0.08);
 
+  --fig-orange-fill: #2a1a0f;
+  --fig-orange-line: #8a4216;
+  --fig-orange-text: #fdba74;
+  --fig-green-fill: #172214;
+  --fig-green-line: #3d5c2e;
+  --fig-green-text: #b7dca2;
+  --fig-violet-fill: #1d1a2c;
+  --fig-violet-line: #4a4380;
+  --fig-violet-text: #c9c1f6;
+  --fig-blue-fill: #131e29;
+  --fig-blue-line: #33577c;
+  --fig-blue-text: #acd0f3;
+  --fig-arrow: #5c5c5c;
+  --fig-bar: #f97316;
+  --fig-bar-2: #533b2b;
+
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 
   /* View-transition layer order: light sheet is always on top */
@@ -45,6 +61,22 @@
 
   --accent: #c2410c;
   --accent-dim: rgba(194, 65, 12, 0.06);
+
+  --fig-orange-fill: #fff1e7;
+  --fig-orange-line: #f5b58a;
+  --fig-orange-text: #c2410c;
+  --fig-green-fill: #eef7e7;
+  --fig-green-line: #b7d7a1;
+  --fig-green-text: #3f6b28;
+  --fig-violet-fill: #f3f1fd;
+  --fig-violet-line: #cdc5f3;
+  --fig-violet-text: #5a49c2;
+  --fig-blue-fill: #eaf3fc;
+  --fig-blue-line: #b5d2f0;
+  --fig-blue-text: #2a64a0;
+  --fig-arrow: #b0b0b0;
+  --fig-bar: #f97316;
+  --fig-bar-2: #fbd5b8;
 
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
@@ -773,6 +805,38 @@ ol {
 .ill .ill-text-3 { fill: var(--text-3); font-family: var(--font-sans); }
 .ill .ill-mono { font-family: var(--font-mono); }
 
+.ill-card.ill-plain { background: var(--surface); }
+.ill .fig-node rect { stroke-width: 1; }
+.ill .fig-node text { font-family: var(--font-sans); font-size: 13px; font-weight: 500; }
+.ill .fig-orange rect { fill: var(--fig-orange-fill); stroke: var(--fig-orange-line); }
+.ill .fig-orange text { fill: var(--fig-orange-text); }
+.ill .fig-green rect { fill: var(--fig-green-fill); stroke: var(--fig-green-line); }
+.ill .fig-green text { fill: var(--fig-green-text); }
+.ill .fig-violet rect { fill: var(--fig-violet-fill); stroke: var(--fig-violet-line); }
+.ill .fig-violet text { fill: var(--fig-violet-text); }
+.ill .fig-arrow { fill: none; stroke: var(--fig-arrow); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.ill .fig-label { fill: var(--text-2); font-family: var(--font-sans); font-size: 12px; }
+.ill .fig-note { fill: var(--text-3); font-family: var(--font-sans); font-size: 12px; }
+.ill .fig-blue rect { fill: var(--fig-blue-fill); stroke: var(--fig-blue-line); }
+.ill .fig-blue text { fill: var(--fig-blue-text); }
+.ill .fig-node .fig-sub { fill: var(--text-2); font-size: 12px; font-weight: 400; }
+.ill .fig-node .fig-code { font-family: var(--font-mono); }
+.ill .fig-panel { fill: var(--bg); stroke: var(--border); stroke-width: 1; }
+.ill .fig-panel-title { fill: var(--text); font-family: var(--font-sans); font-size: 14px; font-weight: 600; }
+.ill .fig-title { fill: var(--text); font-family: var(--font-sans); font-size: 15px; font-weight: 600; }
+.ill .fig-unit { fill: var(--text-3); font-family: var(--font-sans); font-size: 13px; }
+.ill .fig-value { fill: var(--text); font-family: var(--font-sans); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ill .fig-axis { fill: var(--text-3); font-family: var(--font-sans); font-size: 12px; font-variant-numeric: tabular-nums; }
+.ill .fig-code-label { fill: var(--text-2); font-family: var(--font-mono); font-size: 12px; }
+.ill .fig-ratio { fill: var(--fig-orange-text); font-family: var(--font-sans); font-size: 13px; font-weight: 600; }
+.ill .fig-strong { fill: var(--text); font-family: var(--font-sans); font-size: 13px; font-weight: 500; }
+.ill .fig-grid { fill: none; stroke: var(--border); stroke-width: 1; }
+.ill .fig-ref { fill: none; stroke: var(--text-3); }
+.ill .fig-bar { fill: var(--fig-bar); }
+.ill .fig-bar-2 { fill: var(--fig-bar-2); }
+.ill .fig-ring { fill: var(--surface); }
+.ill .fig-cross { fill: none; stroke: var(--fig-orange-text); stroke-width: 1.5; }
+
 .post-cover {
   margin: 2rem 0 0;
   border: 1px solid var(--border);
@@ -802,23 +866,50 @@ ol {
 }
 
 .bar-chart {
-  padding: 1.5rem 1.25rem;
+  --bar-label-w: 5.5rem;
+  --bar-gap: 0.75rem;
+  --bar-value-w: 3.75rem;
+  padding: 1.25rem 1.25rem 1.5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
 }
 
+.bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+}
+
+.bar-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bar-unit {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
 .bar-rows {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.625rem;
+}
+
+.bar-rows-ceiling {
+  padding-top: 1.5rem;
 }
 
 .bar-row {
   display: grid;
-  grid-template-columns: 5.5rem 1fr;
+  grid-template-columns: var(--bar-label-w) 1fr;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--bar-gap);
 }
 
 .bar-label {
@@ -829,44 +920,44 @@ ol {
 .bar-track {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   min-width: 0;
 }
 
 .bar {
-  height: 20px;
-  border-radius: 0 4px 4px 0;
-  background: var(--text-3);
   flex: none;
-  min-width: 2px;
+  height: 24px;
+  border-radius: 0 4px 4px 0;
+  background: var(--fig-bar-2);
 }
 
 .bar-highlight {
-  background: var(--accent);
-}
-
-.bar-rail {
-  display: flex;
-  flex: none;
-  height: 20px;
-  border-radius: 0 4px 4px 0;
-  background: var(--border);
+  background: var(--fig-bar);
 }
 
 .bar-ceiling {
-  margin-bottom: -0.5rem;
+  position: absolute;
+  top: 0;
+  bottom: -0.25rem;
+  left: calc(var(--bar-label-w) + var(--bar-gap) + var(--at) * (100% - var(--bar-label-w) - var(--bar-gap) - var(--bar-value-w)));
+  border-left: 1.5px dashed var(--text-3);
+  pointer-events: none;
 }
 
-.bar-ceiling-label {
-  flex: none;
+.bar-ceiling span {
+  position: absolute;
+  top: 0;
+  right: 0.4rem;
   font-size: 0.75rem;
+  line-height: 1;
   color: var(--text-3);
-  text-align: right;
+  white-space: nowrap;
 }
 
 .bar-value {
-  font-family: var(--font-mono);
   font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   white-space: nowrap;
 }
@@ -886,4 +977,8 @@ ol {
   .site-footer {
     display: none;
   }
+}
+
+.bar-rows-ceiling .bar-value {
+  margin-left: auto;
 }

@@ -1,55 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" aria-hidden="true">
-  <defs>
-    <marker id="config-wide-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path class="ill-fill-2" d="M0 0 L10 5 L0 10 Z" />
-    </marker>
-  </defs>
-  <g font-size="13">
-    <circle class="ill-fill-2" cx="22" cy="16" r="5" />
-    <text class="ill-text-2" x="34" y="20">first run</text>
-    <circle class="ill-accent" cx="132" cy="16" r="5" />
-    <text class="ill-text-2" x="144" y="20">after fixing one setting</text>
-  </g>
-  <g class="ill-line-3" stroke-width="1">
-    <line x1="16" y1="216" x2="664" y2="216" />
-    <line x1="16" y1="216" x2="16" y2="221" />
-    <line x1="178" y1="216" x2="178" y2="221" />
-    <line x1="340" y1="216" x2="340" y2="221" />
-    <line x1="502" y1="216" x2="502" y2="221" />
-    <line x1="664" y1="216" x2="664" y2="221" />
-  </g>
-  <g class="ill-text-3" font-size="13" text-anchor="middle">
-    <text x="16" y="237">0</text>
-    <text x="178" y="237">25</text>
-    <text x="340" y="237">50</text>
-    <text x="502" y="237">75</text>
-    <text x="664" y="237">100</text>
-  </g>
-  <text class="ill-text-3" font-size="13" text-anchor="middle" x="340" y="258">tasks/s</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" aria-hidden="true">
+  <text class="fig-title" x="0" y="17">Throughput before and after one setting</text>
+  <text class="fig-unit" x="298" y="17">tasks/s</text>
+  <rect class="fig-bar-2" x="0" y="36" width="11" height="11" rx="2" />
+  <text class="fig-label" x="17" y="46">first run</text>
+  <rect class="fig-bar" x="92" y="36" width="11" height="11" rx="2" />
+  <text class="fig-label" x="109" y="46">after changing one setting</text>
+  <line class="fig-grid" x1="52" y1="266" x2="680" y2="266" />
+  <text class="fig-axis" x="44" y="270" text-anchor="end">0</text>
+  <line class="fig-grid" x1="52" y1="225.5" x2="680" y2="225.5" />
+  <text class="fig-axis" x="44" y="229.5" text-anchor="end">25</text>
+  <line class="fig-grid" x1="52" y1="185" x2="680" y2="185" />
+  <text class="fig-axis" x="44" y="189" text-anchor="end">50</text>
+  <line class="fig-grid" x1="52" y1="144.5" x2="680" y2="144.5" />
+  <text class="fig-axis" x="44" y="148.5" text-anchor="end">75</text>
+  <line class="fig-grid" x1="52" y1="104" x2="680" y2="104" />
+  <text class="fig-axis" x="44" y="108" text-anchor="end">100</text>
   <g>
-    <title>Celery, cpu_task: 12.77 tasks/s before, 54.63 after (worker_prefetch_multiplier 1 → 10)</title>
-    <text class="ill-text" x="16" y="66" font-size="14" font-weight="500">Celery, cpu_task</text>
-    <text class="ill-text-3 ill-mono" x="196" y="66" font-size="12">worker_prefetch_multiplier 1 → 10</text>
-    <line class="ill-line-2" x1="106.7" y1="96" x2="361" y2="96" stroke-width="2" marker-end="url(#config-wide-arrow)" />
-    <circle class="ill-bg" cx="98.7" cy="96" r="8" />
-    <circle class="ill-fill-2" cx="98.7" cy="96" r="5.5" />
-    <circle class="ill-bg" cx="370" cy="96" r="8" />
-    <circle class="ill-accent" cx="370" cy="96" r="5.5" />
-    <text class="ill-text-2 ill-mono" x="98.7" y="118" font-size="13" text-anchor="middle">12.8</text>
-    <text class="ill-text ill-mono" x="370" y="118" font-size="13" text-anchor="middle">54.6</text>
-    <text class="ill-text-2" x="234.4" y="88" font-size="13" text-anchor="middle">×4.3</text>
+    <title>Celery, cpu_task: 12.77 tasks/s, then 54.63 after worker_prefetch_multiplier 1 → 10</title>
+  <path class="fig-bar-2" d="M147 266 V249.3 Q147 245.3 151 245.3 H219 Q223 245.3 223 249.3 V266 Z" />
+  <path class="fig-bar" d="M233 266 V181.5 Q233 177.5 237 177.5 H305 Q309 177.5 309 181.5 V266 Z" />
   </g>
+  <text class="fig-value" x="185" y="237.3" text-anchor="middle">12.8</text>
+  <text class="fig-value" x="271" y="169.5" text-anchor="middle">54.6</text>
+  <text class="fig-ratio" x="271" y="149.5" text-anchor="middle">×4.3</text>
+  <text class="fig-strong" x="228" y="288" text-anchor="middle">Celery, cpu_task</text>
+  <text class="fig-code-label" x="228" y="307" text-anchor="middle">worker_prefetch_multiplier 1 → 10</text>
   <g>
-    <title>ARQ, io_task: 20.07 tasks/s before, 84.56 after (poll_delay 0.5 s → 0.01 s)</title>
-    <text class="ill-text" x="16" y="152" font-size="14" font-weight="500">ARQ, io_task</text>
-    <text class="ill-text-3 ill-mono" x="196" y="152" font-size="12">poll_delay 0.5 s → 0.01 s</text>
-    <line class="ill-line-2" x1="154.1" y1="182" x2="554.9" y2="182" stroke-width="2" marker-end="url(#config-wide-arrow)" />
-    <circle class="ill-bg" cx="146.1" cy="182" r="8" />
-    <circle class="ill-fill-2" cx="146.1" cy="182" r="5.5" />
-    <circle class="ill-bg" cx="563.9" cy="182" r="8" />
-    <circle class="ill-accent" cx="563.9" cy="182" r="5.5" />
-    <text class="ill-text-2 ill-mono" x="146.1" y="204" font-size="13" text-anchor="middle">20.1</text>
-    <text class="ill-text ill-mono" x="563.9" y="204" font-size="13" text-anchor="middle">84.6</text>
-    <text class="ill-text-2" x="355" y="174" font-size="13" text-anchor="middle">×4.2</text>
+    <title>ARQ, io_task: 20.07 tasks/s, then 84.56 after poll_delay 0.5 s → 0.01 s</title>
+  <path class="fig-bar-2" d="M435 266 V237.5 Q435 233.5 439 233.5 H507 Q511 233.5 511 237.5 V266 Z" />
+  <path class="fig-bar" d="M521 266 V133 Q521 129 525 129 H593 Q597 129 597 133 V266 Z" />
   </g>
+  <text class="fig-value" x="473" y="225.5" text-anchor="middle">20.1</text>
+  <text class="fig-value" x="559" y="121" text-anchor="middle">84.6</text>
+  <text class="fig-ratio" x="559" y="101" text-anchor="middle">×4.2</text>
+  <text class="fig-strong" x="516" y="288" text-anchor="middle">ARQ, io_task</text>
+  <text class="fig-code-label" x="516" y="307" text-anchor="middle">poll_delay 0.5 s → 0.01 s</text>
 </svg>

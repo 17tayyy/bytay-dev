@@ -7,12 +7,14 @@ interface Props {
   label: string;
   // Draw it on a card, for diagrams.
   card?: boolean;
+  // A card in the page's own color, for art drawn with the fig-* classes.
+  plain?: boolean;
 }
 
-const { svg, narrow, label, card = false } = Astro.props;
+const { svg, narrow, label, card = false, plain = false } = Astro.props;
 ---
 
-<div class:list={["ill", { "ill-card": card }]} role="img" aria-label={label}>
+<div class:list={["ill", { "ill-card": card, "ill-plain": plain }]} role="img" aria-label={label}>
   <div class:list={[{ "ill-has-narrow": narrow }]} set:html={svg} />
   {narrow && <div class="ill-narrow" set:html={narrow} />}
 </div>

@@ -9,11 +9,11 @@ interface Bar {
 interface Props {
   bars: Bar[];
   unit: string;
-  // What the numbers measure, for the table that screen readers get.
+  // What the numbers measure: the chart's title.
   measure: string;
   // Show every value with this many decimals, so 0.56 reads 0.560 next to 0.345.
   decimals?: number;
-  // The most any bar could reach. Each bar is drawn on a rail that long.
+  // The most any bar could reach, drawn as a dashed line.
   ceiling?: number;
 }
 
@@ -37,39 +37,29 @@ const format = (v: number) =>
       </tbody>
     </table>
   </div>
-  <div class="bar-rows" aria-hidden="true">
-    {ceiling && (
-      <div class="bar-row bar-ceiling">
-        <span />
-        <span class="bar-track">
-          <span class="bar-ceiling-label" style={`width: calc(${ceiling / max} * (100% - 6rem))`}>
-            ceiling, {ceiling.toLocaleString("en-US")} {unit}
-          </span>
-        </span>
-      </div>
-    )}
-    {bars.map((b) => {
-      return (
+  <div aria-hidden="true">
+    <p class="bar-head">
+      <span class="bar-title">{measure}</span>
+      <span class="bar-unit">{unit}</span>
+    </p>
+    <div class:list={["bar-rows", { "bar-rows-ceiling": ceiling }]}>
+      {ceiling && (
+        <div class="bar-ceiling" style={`--at: ${ceiling / max}`}>
+          <span>ceiling {ceiling.toLocaleString("en-US")}</span>
+        </div>
+      )}
+      {bars.map((b) => (
         <div class="bar-row" title={`${b.label}: ${format(b.value)} ${unit}`}>
           <span class="bar-label">{b.label}</span>
           <span class="bar-track">
-            {ceiling ? (
-              <span class="bar-rail" style={`width: calc(${ceiling / max} * (100% - 6rem))`}>
-                <span
-                  class:list={["bar", { "bar-highlight": b.highlight }]}
-                  style={`width: ${(b.value / ceiling) * 100}%`}
-                />
-              </span>
-            ) : (
-              <span
-                class:list={["bar", { "bar-highlight": b.highlight }]}
-                style={`width: calc(${b.value / max} * (100% - 6rem))`}
-              />
-            )}
-            <span class="bar-value">{format(b.value)} {unit}</span>
+            <span
+              class:list={["bar", { "bar-highlight": b.highlight }]}
+              style={`width: calc(${b.value / max} * (100% - var(--bar-value-w)))`}
+            />
+            <span class="bar-value">{format(b.value)}</span>
           </span>
         </div>
-      );
-    })}
+      ))}
+    </div>
   </div>
 </div>

@@ -12,7 +12,7 @@ import Illustration from "../../components/post/Illustration.astro";
 import BarChart from "../../components/post/BarChart.astro";
 import configWide from "../../assets/blog/celery-is-not-always-the-answer/config-wide.svg?raw";
 import configNarrow from "../../assets/blog/celery-is-not-always-the-answer/config-narrow.svg?raw";
-import decisionWide from "../../assets/blog/celery-is-not-always-the-answer/decision-wide.svg?raw";
+import decision from "../../assets/blog/celery-is-not-always-the-answer/decision.svg?raw";
 import decisionNarrow from "../../assets/blog/celery-is-not-always-the-answer/decision-narrow.svg?raw";
 
 ## Why I wrote this
@@ -132,6 +132,7 @@ the results dishonest:
 <Figure caption="The same benchmark before and after changing one setting: Celery's prefetch multiplier on cpu_task, and ARQ's poll delay on io_task. Each was worth about four times the throughput.">
   <Illustration
     card
+    plain
     svg={configWide}
     narrow={configNarrow}
     label="Celery on cpu_task went from 12.77 to 54.63 tasks per second after raising worker_prefetch_multiplier from 1 to 10, 4.3 times more. ARQ on io_task went from 20.07 to 84.56 tasks per second after lowering poll_delay from 0.5 seconds to 0.01, 4.2 times more."
@@ -175,7 +176,7 @@ significantly.
       { label: "Dramatiq", value: 90.79 },
       { label: "Streaq", value: 85.7 },
       { label: "ARQ", value: 84.56 },
-      { label: "Celery", value: 68.1 },
+      { label: "Celery", value: 68.1, highlight: true },
     ]}
   />
 </Figure>
@@ -302,10 +303,11 @@ matters more than raw performance, that's worth factoring in.
 
 ## Decision guide
 
-<Figure wide caption="The guide below as a flow. Go down the questions in order: the first yes decides.">
+<Figure caption="The guide below as a flow. Go down the questions in order: the first yes decides.">
   <Illustration
     card
-    svg={decisionWide}
+    plain
+    svg={decision}
     narrow={decisionNarrow}
     label="A decision flow. Already running ARQ, and it works? Yes: keep ARQ. No: CPU-bound work that needs several cores? Yes: Celery with prefork, the only one here with real parallelism. No: need scheduled tasks or a mature monitoring UI, or does your team already know Celery? Yes: Celery, the most complete ecosystem. No: is your stack async? Yes: Taskiq for the best ergonomics in FastAPI stacks, Streaq for the fastest dispatcher if a younger library is fine, or ARQ for the least memory per worker. No: Dramatiq, simpler than Celery with better defaults."
   />

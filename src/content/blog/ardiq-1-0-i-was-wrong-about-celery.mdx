@@ -156,11 +156,11 @@ configures per task lives in Python. Cron and abort both shipped with zero
 Rust changes, which is the clearest evidence the split is real.
 
 <Figure
-  wide
   caption="Inside a worker. Everything that talks to Redis runs in Rust, on tokio. Python runs your task and decides what happens to it. The two meet in one place, and the GIL is only held while they do."
 >
   <Illustration
     card
+    plain
     svg={workerWide}
     narrow={workerNarrow}
     label="Inside an ArdiQ worker. Redis holds one stream per priority lane. The Rust core runs on tokio, off the GIL: a producer reads the lanes, highest first, and reclaims dead workers' tasks with XREADGROUP and XAUTOCLAIM; consumers run up to N tasks at once; bookkeeping acks messages and stores results, retries, dead letters and heartbeats. Rust and Python meet at one async callback: Rust passes the task id, payload and number of tries, and Python returns a code, the result and a retry delay. The GIL is held only to start the task and read its result. Python holds your task, the policy that decodes arguments, decides retries and backoff and calls error hooks, and the lifespan and cron scheduler."
@@ -379,6 +379,7 @@ One worker, 20,000 no-op tasks, everything else held constant:
 <Figure caption="Each dot is one worker draining 20,000 no-op tasks at a different prefetch. The dashed line is the most a 50 ms sleep allows, prefetch divided by 50 ms. They match until 1024, where Redis becomes the limit first.">
   <Illustration
     card
+    plain
     svg={prefetchWide}
     narrow={prefetchNarrow}
     label="Throughput against prefetch for one worker draining 20,000 no-op tasks. Measured: 629 tasks per second at prefetch 32, 1,285 at 64, 4,831 at 256 and 7,065 at 1024. Prefetch divided by 50 ms predicts 640, 1,280, 5,120 and 20,480. The measurements follow the prediction until 1024, where Redis becomes the limit."

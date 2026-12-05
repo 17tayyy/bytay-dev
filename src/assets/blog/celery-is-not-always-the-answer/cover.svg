@@ -11,22 +11,17 @@
   <rect class="ill-line-3" x="150" y="110" width="900" height="410" rx="6" stroke-width="1.5" />
 
   <g>
-    <rect class="ill-bg" x="230" y="172" width="700" height="28" rx="5" />
-    <rect class="ill-fill-2" x="230" y="172" width="671" height="28" rx="5" opacity="0.55" />
+    <rect class="fig-bar-2" x="230" y="172" width="671" height="28" rx="5" />
     <circle class="ill-fill-2" cx="200" cy="186" r="6" opacity="0.7" />
-    <rect class="ill-bg" x="230" y="238" width="700" height="28" rx="5" />
-    <rect class="ill-fill-2" x="230" y="238" width="636" height="28" rx="5" opacity="0.55" />
+    <rect class="fig-bar-2" x="230" y="238" width="636" height="28" rx="5" />
     <circle class="ill-fill-2" cx="200" cy="252" r="6" opacity="0.7" />
-    <rect class="ill-bg" x="230" y="304" width="700" height="28" rx="5" />
-    <rect class="ill-fill-2" x="230" y="304" width="600" height="28" rx="5" opacity="0.55" />
+    <rect class="fig-bar-2" x="230" y="304" width="600" height="28" rx="5" />
     <circle class="ill-fill-2" cx="200" cy="318" r="6" opacity="0.7" />
-    <rect class="ill-bg" x="230" y="370" width="700" height="28" rx="5" />
-    <rect class="ill-fill-2" x="230" y="370" width="592" height="28" rx="5" opacity="0.55" />
+    <rect class="fig-bar-2" x="230" y="370" width="592" height="28" rx="5" />
     <circle class="ill-fill-2" cx="200" cy="384" r="6" opacity="0.7" />
-    <rect class="ill-bg" x="230" y="436" width="700" height="28" rx="5" />
-    <rect class="ill-fill-2" x="230" y="436" width="477" height="28" rx="5" opacity="0.55" />
+    <rect class="fig-bar" x="230" y="436" width="477" height="28" rx="5" />
     <circle class="ill-fill-2" cx="200" cy="450" r="6" opacity="0.7" />
   </g>
 
-  <line class="ill-line-accent" x1="930" y1="150" x2="930" y2="482" stroke-width="2" stroke-dasharray="8 7" />
+  <line class="ill-line-2" x1="930" y1="150" x2="930" y2="482" stroke-width="2" stroke-dasharray="8 7" />
 </svg>

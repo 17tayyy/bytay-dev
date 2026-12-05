@@ -225,6 +225,7 @@ const COVER_STYLE = `<style>
   .ill-line { fill: none; stroke: #e6e6e6 } .ill-line-2 { fill: none; stroke: #7f7f7f }
   .ill-line-3 { fill: none; stroke: #2c2c2c } .ill-line-accent { fill: none; stroke: #f97316 }
   .ill-text { fill: #e6e6e6 } .ill-text-2 { fill: #a3a3a3 } .ill-text-3 { fill: #7f7f7f }
+  .fig-bar { fill: #f97316 } .fig-bar-2 { fill: #533b2b }
 </style>`;
 
 function renderCover(path) {
