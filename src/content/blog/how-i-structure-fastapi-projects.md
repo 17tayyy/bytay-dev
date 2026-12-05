@@ -5,6 +5,7 @@ updated: 2026-09-25
 description: "What most FastAPI tutorials skip: how I structure routes, services, transactions, exceptions, logging, multi-tenancy and background tasks in production, and the reasoning behind each decision."
 tags: ["Python"]
 draft: false
+coverAlt: "Three stacked layers: a thin one on top, a wide orange one in the middle and a medium one below"
 ---
 
 > **Originally published in May 2026, updated in September.** Four months is a long time in a codebase. The background tasks section went out of date three weeks after publishing (ARQ, then Celery, now ArdiQ), a few snippets aged badly, and some rules that belong here were missing entirely: transactions, pagination order, and what to test. The rules from May still stand. This version just has more of them.

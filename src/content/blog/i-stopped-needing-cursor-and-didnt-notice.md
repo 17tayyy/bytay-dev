@@ -5,6 +5,7 @@ description: "I replaced VS Code without ever deciding to. What kept me there wa
 tags: ["Tooling"]
 slug: "i-stopped-needing-cursor-and-didnt-notice"
 draft: false
+coverAlt: "Three boxes on the left and three on the right, all connected through one orange bar in the middle"
 ---
 
 Three months. That's how long VS Code had been closed on my machine before I noticed.

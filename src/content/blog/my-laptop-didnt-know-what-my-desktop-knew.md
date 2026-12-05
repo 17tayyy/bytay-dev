@@ -4,6 +4,7 @@ date: 2026-11-05
 description: "Claude Code remembers things, but its memory is scattered across folders, stuck on one machine and slowly going out of date. So I built wong: one brain for all my projects, synced to every machine, checked against how the projects really are, and encrypted in the cloud so not even I can read it."
 tags: ["AI", "Tooling"]
 draft: false
+coverAlt: "One orange box in the middle connected to four boxes around it, each holding the same lines of notes"
 ---
 
 I've never liked how Claude Code manages its memory.

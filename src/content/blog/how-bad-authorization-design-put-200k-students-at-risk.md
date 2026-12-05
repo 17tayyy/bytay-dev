@@ -4,6 +4,7 @@ date: 2026-05-16
 description: "How I discovered a chain of IDORs in a public education platform used by every FP student in Catalonia, chained them into a full account takeover, and reported it responsibly."
 tags: ["Security"]
 draft: false
+coverAlt: "A grid of hundreds of dots, the first of them in orange, as if someone were going through them one by one"
 ---
 
 ## Context

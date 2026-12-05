@@ -4,6 +4,7 @@ date: 2026-07-04
 description: "Any AI can generate code that works. Deciding if it makes sense in your system is a different skill, and it's the one that actually matters now."
 tags: ["AI"]
 draft: false
+coverAlt: "A row of bars from tallest to shortest, with one of the short ones in orange"
 ---
 
 Generating code has never been this cheap. Type a prompt, get a function. Type a longer prompt, get a whole module. The friction that used to slow this down, syntax, boilerplate, remembering the right method name, is mostly gone.

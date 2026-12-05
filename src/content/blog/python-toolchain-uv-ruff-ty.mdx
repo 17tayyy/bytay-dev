@@ -4,7 +4,11 @@ date: 2026-05-12
 description: "Why I replaced pip, black, flake8, and mypy with a single stack from Astral, and how I integrate it in CI/CD with GitHub Actions."
 tags: ["Python", "Tooling", "Benchmarks"]
 draft: false
+coverAlt: "Three long bars, each with a sliver beside it about fifty times shorter"
 ---
+
+import Figure from "../../components/post/Figure.astro";
+import BarChart from "../../components/post/BarChart.astro";
 
 54x. That's how much faster `uv` installs dependencies compared to `pip` in my production project. Not a synthetic benchmark, my actual project, 74 packages, measured today.
 
@@ -36,6 +40,18 @@ If you're still using `pip` + `requirements.txt`, you're not doing anything wron
 uv sync        →  190ms
 pip install    →  10.393s
 ```
+
+<Figure caption="Installing the 74 packages of my production project with a warm cache. uv takes under a fiftieth of the time pip does.">
+  <BarChart
+    measure="Installing 74 packages"
+    unit="seconds"
+    decimals={3}
+    bars={[
+      { label: "pip install", value: 10.393 },
+      { label: "uv sync", value: 0.19, highlight: true },
+    ]}
+  />
+</Figure>
 
 But speed isn't the only reason I switched. The bigger reason is `pyproject.toml`.
 
