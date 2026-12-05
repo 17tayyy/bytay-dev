@@ -1,0 +1,171 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  posts: CollectionEntry<"blog">[];
+}
+
+const { posts } = Astro.props;
+
+const covers = import.meta.glob<string>("/src/assets/blog/*/cover.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+const cards = posts.map((post) => ({
+  href: `/blog/${post.id}/`,
+  title: post.data.title,
+  description: post.data.description,
+  tags: post.data.tags.join(", "),
+  iso: post.data.date.toISOString(),
+  date: post.data.date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }),
+  cover: covers[`/src/assets/blog/${post.id}/cover.svg`],
+}));
+const [first, ...others] = cards;
+---
+
+{
+  first && (
+    <a href={first.href} class="featured">
+      <div class="cover ill" aria-hidden="true" set:html={first.cover ?? ""} />
+      <div class="featured-text">
+        <span class="featured-label">Latest</span>
+        <h2 class="featured-title">{first.title}</h2>
+        <p class="featured-desc">{first.description}</p>
+        <span class="meta">
+          <time datetime={first.iso}>{first.date}</time>
+          {first.tags && ` · ${first.tags}`}
+        </span>
+      </div>
+    </a>
+  )
+}
+
+{
+  others.length > 0 && (
+    <div class="cards">
+      {others.map((card) => (
+        <a href={card.href} class="card">
+          <div class="cover ill" aria-hidden="true" set:html={card.cover ?? ""} />
+          <span class="meta">
+            <time datetime={card.iso}>{card.date}</time>
+            {card.tags && ` · ${card.tags}`}
+          </span>
+          <h2 class="card-title">{card.title}</h2>
+          <p class="card-desc">{card.description}</p>
+        </a>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  .featured {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1.5rem 2rem;
+    align-items: center;
+  }
+
+  .cover {
+    aspect-ratio: 1200 / 630;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface-2);
+    transition: border-color 0.15s;
+  }
+
+  .featured-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .featured-label {
+    font-size: 0.8667rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .featured-title {
+    font-size: 1.7333rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .featured-desc {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 3rem 2rem;
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .card .cover {
+    margin-bottom: 0.4rem;
+  }
+
+  .card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  .card-desc {
+    font-size: 0.9333rem;
+    line-height: 1.55;
+    color: var(--text-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .featured-title,
+  .card-title {
+    transition: color 0.15s;
+  }
+
+  .featured:hover .featured-title,
+  .card:hover .card-title {
+    color: var(--accent);
+  }
+
+  .featured:hover .cover,
+  .card:hover .cover {
+    border-color: var(--border-2);
+  }
+
+  @media (max-width: 639px) {
+    .featured-title {
+      font-size: 1.4rem;
+    }
+
+    .cards {
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+      row-gap: 2.5rem;
+    }
+  }
+</style>

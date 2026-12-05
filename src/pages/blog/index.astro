@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import PostIndex from "../../components/PostIndex.astro";
+import PostCards from "../../components/PostCards.astro";
 import TopicTabs from "../../components/TopicTabs.astro";
 import { getAllTags } from "../../utils/tags";
 import { breadcrumbSchema } from "../../utils/schema";
@@ -26,6 +26,7 @@ const schema = breadcrumbSchema([
   title="Blog | Oscar Fernandez"
   description="Technical notes on backend systems, security research, Rust, and whatever I'm building at the time."
   {schema}
+  wide
 >
   <div class="page-header">
     <h1 class="page-title">Blog</h1>
@@ -40,7 +41,7 @@ const schema = breadcrumbSchema([
     ) : (
       <>
         <TopicTabs topics={tags} total={posts.length} />
-        <PostIndex posts={posts} />
+        <PostCards posts={posts} />
       </>
     )
   }

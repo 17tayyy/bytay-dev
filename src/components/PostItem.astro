@@ -4,38 +4,25 @@ import { readingTime } from "../utils/reading";
 
 interface Props {
   post: CollectionEntry<"blog">;
-  compact?: boolean;
 }
 
-const { post, compact = false } = Astro.props;
+const { post } = Astro.props;
 
 const date = post.data.date;
 const label = date.toLocaleDateString("en-GB", {
   day: "numeric",
   month: "short",
-  ...(compact ? {} : { year: "numeric" }),
+  year: "numeric",
 });
 ---
 
-{
-  compact ? (
-    <a href={`/blog/${post.id}/`} class="post-row">
-      <span class="post-row-title">{post.data.title}</span>
-      <time datetime={date.toISOString()} class="meta post-row-date">
-        {label}
-      </time>
-    </a>
-  ) : (
-    <a href={`/blog/${post.id}/`} class="post-item">
-      <span class="post-title">{post.data.title}</span>
-      <span class="post-desc">{post.data.description}</span>
-      <span class="meta">
-        <time datetime={date.toISOString()}>{label}</time> ·{" "}
-        {readingTime(post.body)}
-      </span>
-    </a>
-  )
-}
+<a href={`/blog/${post.id}/`} class="post-item">
+  <span class="post-title">{post.data.title}</span>
+  <span class="post-desc">{post.data.description}</span>
+  <span class="meta">
+    <time datetime={date.toISOString()}>{label}</time> · {readingTime(post.body)}
+  </span>
+</a>
 
 <style>
   .post-item {
@@ -67,28 +54,7 @@ const label = date.toLocaleDateString("en-GB", {
     color: var(--text-2);
   }
 
-  .post-item:hover .post-title,
-  .post-row:hover .post-row-title {
+  .post-item:hover .post-title {
     color: var(--accent);
-  }
-
-  .post-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1.25rem;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .post-row-title {
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.45;
-    transition: color 0.15s;
-  }
-
-  .post-row-date {
-    flex-shrink: 0;
   }
 </style>
