@@ -23,7 +23,7 @@ export const projectVisuals: Record<string, ProjectVisual> = {
     screen: { light: "/projects/wong/screen-light.webp", dark: "/projects/wong/screen-dark.webp" },
   },
   uatu: { screen: { dark: "/projects/uatu/screen-dark.webp" } },
-  "zona-14": { screen: { light: "/projects/zona-14/screen-light.webp" } },
+  "zona-14": { screen: { dark: "/projects/zona-14/screen-dark.webp" } },
 };
 
 export const ardiqExample = `from ardiq import Ardiq
