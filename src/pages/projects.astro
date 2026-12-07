@@ -7,6 +7,7 @@ import projects from "../data/projects.json";
 <Layout
   title="Projects | Oscar Fernandez"
   description="Things I've built: Intake, a customer support platform, ArdiQ, a Rust-core task queue for Python, Mothlog, a self-hosted error tracker, wong, an external brain for coding agents, Uatu, a dark-vessel detector, and Zona 14, a football analytics app."
+  wide
 >
   <div class="page-header">
     <h1 class="page-title">Projects</h1>
@@ -14,7 +15,7 @@ import projects from "../data/projects.json";
   </div>
 
   <div class="project-list">
-    {projects.map((project) => <ProjectItem project={project} />)}
+    {projects.map((project, i) => <ProjectItem project={project} flip={i % 2 === 1} />)}
   </div>
 </Layout>
 
