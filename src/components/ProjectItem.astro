@@ -1,5 +1,6 @@
 ---
 import Arrow from "./Arrow.astro";
+import ProjectTile from "./ProjectTile.astro";
 
 interface ProjectLink {
   label: string;
@@ -8,15 +9,18 @@ interface ProjectLink {
 
 interface Props {
   project: {
+    slug: string;
     name: string;
     role: string;
     description: string;
     tags: string[];
     links: ProjectLink[];
   };
+  flip?: boolean;
 }
 
-const { project } = Astro.props;
+const { project, flip = false } = Astro.props;
+const [primary] = project.links;
 
 function linkText(link: ProjectLink): string {
   if (link.label !== "Website") return link.label;
@@ -24,12 +28,19 @@ function linkText(link: ProjectLink): string {
 }
 ---
 
-<article class="project">
-  <div class="project-head">
+<article class:list={["project", { flip }]} data-tile-owner>
+  <a href={primary.url} target="_blank" rel="noopener noreferrer" class="project-visual" tabindex="-1" aria-hidden="true">
+    <ProjectTile slug={project.slug} name={project.name} />
+  </a>
+  <div class="project-text">
     <div class="project-id">
-      <h2 class="project-name">{project.name}</h2>
+      <h2 class="project-name">
+        <a href={primary.url} target="_blank" rel="noopener noreferrer">{project.name}</a>
+      </h2>
       <span class="meta">{project.role}</span>
     </div>
+    <p class="project-desc">{project.description}</p>
+    {project.tags.length > 0 && <p class="meta project-stack">{project.tags.join(" · ")}</p>}
     <div class="project-links">
       {
         project.links.map((link) => (
@@ -40,33 +51,32 @@ function linkText(link: ProjectLink): string {
       }
     </div>
   </div>
-  <p class="project-desc">{project.description}</p>
-  {
-    project.tags.length > 0 && (
-      <p class="meta project-stack">{project.tags.join(" · ")}</p>
-    )
-  }
 </article>
 
 <style>
   .project {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    padding: 1.85rem 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem 3rem;
+    align-items: center;
+    padding: 2.75rem 0;
     border-top: 1px solid var(--border);
   }
 
-  .project:last-child {
-    border-bottom: 1px solid var(--border);
+  .project:first-child {
+    padding-top: 0.5rem;
+    border-top: none;
   }
 
-  .project-head {
+  .project.flip .project-visual {
+    order: 2;
+  }
+
+  .project-text {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
   }
 
   .project-id {
@@ -76,14 +86,34 @@ function linkText(link: ProjectLink): string {
   }
 
   .project-name {
-    font-size: 1.3333rem;
+    font-size: 1.4667rem;
     font-weight: 600;
+    line-height: 1.25;
     letter-spacing: -0.02em;
+  }
+
+  .project-name a {
+    transition: color 0.15s;
+  }
+
+  .project:hover .project-name a {
+    color: var(--accent);
+  }
+
+  .project:hover :global(.tile) {
+    border-color: var(--border-2);
+  }
+
+  .project-desc {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text-2);
   }
 
   .project-links {
     display: flex;
-    gap: 1.2rem;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.2rem;
   }
 
   .project-links a {
@@ -99,13 +129,14 @@ function linkText(link: ProjectLink): string {
     color: var(--accent);
   }
 
-  .project-desc {
-    font-size: 1rem;
-    line-height: 1.65;
-    color: var(--text-2);
-  }
+  @media (max-width: 799px) {
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 2rem 0;
+    }
 
-  .project-stack {
-    margin-top: 0.15rem;
+    .project.flip .project-visual {
+      order: 0;
+    }
   }
 </style>

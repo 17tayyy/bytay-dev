@@ -1,0 +1,184 @@
+---
+import { Code } from "astro:components";
+import { ardiqExample, projectVisuals } from "../data/project-visuals";
+
+interface Props {
+  slug: string;
+  name: string;
+}
+
+const { slug, name } = Astro.props;
+
+const marks = import.meta.glob<string>("/src/assets/projects/*/mark.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+const mark = marks[`/src/assets/projects/${slug}/mark.svg`];
+const visual = projectVisuals[slug];
+const screen = visual?.screen;
+---
+
+<div class="tile" data-tile data-state="logo" aria-hidden="true">
+  <div class="brand">
+    {
+      mark ? (
+        <span class="mark" set:html={mark} />
+      ) : (
+        visual?.logo && (
+          <span class="mark mark-img">
+            <img class="theme-light" src={visual.logo.light} alt="" />
+            <img class="theme-dark" src={visual.logo.dark} alt="" />
+          </span>
+        )
+      )
+    }
+    <span class="name">{name}</span>
+  </div>
+
+  {
+    screen && (
+      <div class="frame">
+        {screen === "code" ? (
+          <div class="code">
+            <Code code={ardiqExample} lang="python" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} />
+          </div>
+        ) : screen.light && screen.dark ? (
+          <>
+            <img class="theme-light" src={screen.light} alt="" loading="lazy" />
+            <img class="theme-dark" src={screen.dark} alt="" loading="lazy" />
+          </>
+        ) : (
+          <img src={screen.light ?? screen.dark} alt="" loading="lazy" />
+        )}
+      </div>
+    )
+  }
+</div>
+
+<script>
+  import { startProjectTiles } from "../scripts/project-tiles";
+
+  let stop = () => {};
+  document.addEventListener("astro:page-load", () => {
+    stop();
+    stop = startProjectTiles();
+  });
+  document.addEventListener("astro:before-swap", () => stop());
+</script>
+
+<style>
+  .tile {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    container-type: inline-size;
+    transition: border-color 0.15s;
+  }
+
+  :global(:root[data-theme="light"]) .theme-dark,
+  :global(:root[data-theme="dark"]) .theme-light {
+    display: none;
+  }
+
+  .brand {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3.2cqw;
+    color: var(--text);
+  }
+
+  .mark {
+    display: block;
+    flex-shrink: 0;
+    width: 10.5cqw;
+    height: 10.5cqw;
+  }
+
+  .mark :global(svg),
+  .mark img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .name {
+    font-size: 8.5cqw;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .frame {
+    position: absolute;
+    left: 8%;
+    top: 11%;
+    width: 112%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border-2);
+    border-radius: 6px 0 0 0;
+  }
+
+  .frame > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .code {
+    padding: 4.5cqw 5cqw 6cqw;
+    font-size: 2.05cqw;
+    line-height: 1.6;
+  }
+
+  .code :global(pre) {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: transparent !important;
+  }
+
+  /* The logo blurs away into the screen, and back */
+  .brand,
+  .frame {
+    transition:
+      opacity 0.9s ease,
+      transform 1.2s var(--ease-out),
+      filter 0.9s ease;
+  }
+
+  .frame {
+    opacity: 0;
+    transform: scale(1.04);
+    filter: blur(10px);
+  }
+
+  .tile[data-state="screen"] .brand {
+    opacity: 0;
+    transform: scale(0.97);
+    filter: blur(8px);
+  }
+
+  .tile[data-state="screen"] .frame {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brand,
+    .frame {
+      transition: none;
+    }
+  }
+</style>
