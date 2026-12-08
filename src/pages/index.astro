@@ -1,17 +1,19 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import PostItem from "../components/PostItem.astro";
 import Arrow from "../components/Arrow.astro";
+import { coverSvg } from "../utils/covers";
+import { readingTime } from "../utils/reading";
 import { personSchema } from "../utils/schema";
 
 const allPosts = await getCollection("blog", ({ data }) =>
   import.meta.env.PROD ? !data.draft : true,
 );
 
-const recentPosts = allPosts
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 2);
+const [latest] = allPosts.sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const cover = latest && coverSvg(latest.id);
 ---
 
 <Layout
@@ -99,16 +101,28 @@ const recentPosts = allPosts
     </section>
 
     {
-      recentPosts.length > 0 && (
-        <section class="writing-section">
-          <h2 class="label section-label">Writing</h2>
-          <div class="post-list">
-            {recentPosts.map((post) => (
-              <PostItem post={post} />
-            ))}
+      latest && (
+        <section class="latest">
+          <div class="latest-head">
+            <h2 class="label">Latest post</h2>
+            <a href="/blog/" class="more-link">
+              All posts <Arrow />
+            </a>
           </div>
-          <a href="/blog/" class="more-link">
-            All posts <Arrow />
+          <a href={`/blog/${latest.id}/`} class="latest-post">
+            {cover && <div class="cover ill" aria-hidden="true" set:html={cover} />}
+            <span class="meta">
+              <time datetime={latest.data.date.toISOString()}>
+                {latest.data.date.toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </time>{" "}
+              · {readingTime(latest.body)}
+            </span>
+            <h3 class="latest-title">{latest.data.title}</h3>
+            <p class="latest-desc">{latest.data.description}</p>
           </a>
         </section>
       )
@@ -213,17 +227,15 @@ const recentPosts = allPosts
     transform: scaleX(1);
   }
 
-  .writing-section {
+  .latest {
     margin-top: 3.5rem;
   }
 
-  .section-label {
-    margin-bottom: 1.25rem;
-  }
-
-  .post-list {
+  .latest-head {
     display: flex;
-    flex-direction: column;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
   }
 
   .more-link {
@@ -232,11 +244,48 @@ const recentPosts = allPosts
     gap: 0.35rem;
     font-size: 0.9333rem;
     color: var(--text-2);
-    margin-top: 0.75rem;
     transition: color 0.15s;
   }
 
   .more-link:hover {
     color: var(--accent);
+  }
+
+  .latest-post {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .cover {
+    aspect-ratio: 1200 / 630;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface-2);
+    transition: border-color 0.15s;
+  }
+
+  .latest-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    transition: color 0.15s;
+  }
+
+  .latest-desc {
+    font-size: 0.9667rem;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .latest-post:hover .latest-title {
+    color: var(--accent);
+  }
+
+  .latest-post:hover .cover {
+    border-color: var(--border-2);
   }
 </style>

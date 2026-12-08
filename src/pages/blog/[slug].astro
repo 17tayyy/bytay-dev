@@ -4,6 +4,7 @@ import Layout from "../../layouts/Layout.astro";
 import PostItem from "../../components/PostItem.astro";
 import Arrow from "../../components/Arrow.astro";
 import { readingTime } from "../../utils/reading";
+import { coverSvg } from "../../utils/covers";
 import { getRelatedPosts, tagSlug } from "../../utils/tags";
 import { articleSchema, breadcrumbSchema } from "../../utils/schema";
 
@@ -21,12 +22,7 @@ const { post, allPosts } = Astro.props;
 const { Content } = await render(post);
 
 const ogImage = post.data.image ?? `/og/blog/${post.id}.png`;
-const covers = import.meta.glob<string>("/src/assets/blog/*/cover.svg", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-const cover = covers[`/src/assets/blog/${post.id}/cover.svg`];
+const cover = coverSvg(post.id);
 const reading = readingTime(post.body);
 const related = getRelatedPosts(post, allPosts, 2);
 
