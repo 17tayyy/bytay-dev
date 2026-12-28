@@ -29,7 +29,7 @@ export function bindTheme(onChange: () => void) {
       const reveal = root.animate(
         { clipPath: toDark ? clip.reverse() : clip },
         {
-          duration: 520,
+          duration: 500,
           easing: "cubic-bezier(0.4, 0, 0.2, 1)",
           fill: "forwards",
           pseudoElement: toDark ? "::view-transition-old(root)" : "::view-transition-new(root)",

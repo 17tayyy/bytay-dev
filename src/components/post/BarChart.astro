@@ -2,7 +2,7 @@
 interface Bar {
   label: string;
   value: number;
-  // The bar the post is about, drawn in ink; the rest are gray.
+  // The bar the post is about, drawn in orange; the rest are pale.
   highlight?: boolean;
 }
 
@@ -123,14 +123,14 @@ const format = (v: number) =>
   }
 
   .bar {
-    --dot: var(--fig-2);
+    --dot: var(--fig-bar-2);
     flex: none;
     height: 24px;
     background: radial-gradient(circle, var(--dot) 3.1px, transparent 3.6px) 0 0 / 8px 8px;
   }
 
   .bar-highlight {
-    --dot: var(--ink);
+    --dot: var(--fig-bar);
   }
 
   .bar-value {

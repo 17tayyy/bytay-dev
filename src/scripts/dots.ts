@@ -1,6 +1,5 @@
-// Draws the page title as a halftone. Every title shares one grid and no dot ever
-// travels: to go from one word to another, each dot grows or shrinks where it is, and
-// the ones both words have in common stay.
+// Draws the page title as a halftone. To go from one word to another, every dot of the
+// first travels to a place in the second. Near the pointer the dots lean away.
 
 export interface Line {
   text: string;
@@ -11,15 +10,42 @@ export interface Line {
   font: string;
 }
 
-const MORPH_MS = 400;
-const WAVE_MS = 220;
-const CLEAR_MS = 160;
+const TRAVEL_MS = 560;
+const WAVE_MS = 130;
+const LOOSE_MS = 90;
+const LEAVE_MS = 170;
+const HEAD_START_MS = 150;
+const STRIPS = 72;
 const SAMPLES = 2;
 const MIN_COVER = 0.13;
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2);
+const ease = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+interface Trip {
+  count: number;
+  // How long one dot takes, and the whole trip
+  each: number;
+  total: number;
+  // x, y and radius at each end
+  from: Float32Array;
+  to: Float32Array;
+  wait: Float32Array;
+}
+
+// The indexes of the dots in vertical strips from left to right, each strip from top to
+// bottom. The nth dot of one word goes to the nth of the other, so neighbours stay together.
+function order(dots: Float32Array): Uint32Array {
+  const size = dots.length / 3;
+  const byX = Uint32Array.from({ length: size }, (_, i) => i).sort((a, b) => dots[a * 3] - dots[b * 3]);
+  for (let k = 0; k < STRIPS; k++) {
+    byX
+      .subarray(Math.floor((k * size) / STRIPS), Math.floor(((k + 1) * size) / STRIPS))
+      .sort((a, b) => dots[a * 3 + 1] - dots[b * 3 + 1] || dots[a * 3] - dots[b * 3]);
+  }
+  return byX;
+}
 
 export class DotTitle {
   private ctx: CanvasRenderingContext2D;
@@ -29,21 +55,16 @@ export class DotTitle {
   private grain = 3;
   private ink = "#000";
 
-  // The first `alive` dots are the title, sorted by x; the ones after it are leaving.
+  // The title at rest, sorted by x
   private count = 0;
-  private alive = 0;
-  private rows = 0;
   private x = new Float32Array(0);
   private y = new Float32Array(0);
-  private from = new Float32Array(0);
-  private to = new Float32Array(0);
-  private wait = new Float32Array(0);
-  private span = new Float32Array(0);
+  private r = new Float32Array(0);
   private offX = new Float32Array(0);
   private offY = new Float32Array(0);
 
+  private trip: Trip | null = null;
   private started = 0;
-  private morphing = false;
   private frame = 0;
   private last = 0;
   private pointer: { x: number; y: number } | null = null;
@@ -71,7 +92,8 @@ export class DotTitle {
     this.ratio = ratio;
     this.grain = w <= 860 ? 2.6 : clamp(w / 400, 2.8, 4.4);
     this.stamps.clear();
-    this.count = this.alive = 0;
+    this.count = 0;
+    this.trip = null;
     return true;
   }
 
@@ -82,18 +104,22 @@ export class DotTitle {
 
   show(lines: Line[], jump = false) {
     if (!this.w) return;
+    const before = this.current();
     const goal = this.stamp(lines);
-    const rows = new Set(lines.map((line) => Math.round(line.baseline))).size;
-    if (jump || calm.matches) this.place(goal);
-    else this.morph(goal, rows > 0 && rows < this.rows);
-    this.rows = rows;
+    this.rest(goal);
+    this.trip = jump || calm.matches ? null : this.plan(before, goal);
+    this.started = 0;
+    if (this.trip) this.wake();
+    else this.paint();
   }
 
   // Shifts every dot at once, for when the page scrolls under the canvas between two titles.
   scroll(dy: number) {
-    const shift = Math.round(dy / this.grain) * this.grain;
-    if (Math.abs(shift) > this.h) this.count = this.alive = 0;
-    for (let i = 0; i < this.count; i++) this.y[i] += shift;
+    if (!dy) return;
+    const now = this.current();
+    for (let i = 1; i < now.length; i += 3) now[i] += dy;
+    this.rest(Math.abs(dy) > this.h ? new Float32Array(0) : now);
+    this.trip = null;
   }
 
   point(x: number, y: number) {
@@ -144,77 +170,77 @@ export class DotTitle {
     return stamp;
   }
 
-  private place(goal: Float32Array) {
-    const size = goal.length / 3;
-    this.allocate(size);
-    for (let i = 0; i < size; i++) [this.x[i], this.y[i], this.to[i]] = goal.subarray(i * 3, i * 3 + 3);
-    this.count = this.alive = size;
-    this.morphing = false;
-    this.paint();
+  private rest(dots: Float32Array) {
+    this.count = dots.length / 3;
+    this.x = new Float32Array(this.count);
+    this.y = new Float32Array(this.count);
+    this.r = new Float32Array(this.count);
+    this.offX = new Float32Array(this.count);
+    this.offY = new Float32Array(this.count);
+    this.bent = null;
+    for (let i = 0; i < this.count; i++) [this.x[i], this.y[i], this.r[i]] = dots.subarray(i * 3, i * 3 + 3);
   }
 
-  // With fewer rows than before, the text below has moved up to where the last one was,
-  // so that one goes first.
-  private morph(goal: Float32Array, fewerRows: boolean) {
-    const cell = (x: number, y: number) => Math.floor(x / this.grain) * 4096 + Math.floor(y / this.grain);
-    const before = new Map<number, { x: number; y: number; r: number; offX: number; offY: number }>();
-    for (let i = 0; i < this.count; i++) {
-      const r = this.radius(i, this.last);
-      if (r < 0.1) continue;
-      before.set(cell(this.x[i], this.y[i]), { x: this.x[i], y: this.y[i], r, offX: this.offX[i], offY: this.offY[i] });
-    }
+  // The dots as they are on screen, as x, y and radius
+  private current(): Float32Array {
+    const out = new Float32Array((this.trip?.count ?? this.count) * 3);
+    this.each(0, out.length / 3, (x, y, r, i) => out.set([x, y, r], i * 3));
+    return out;
+  }
 
-    const size = goal.length / 3;
-    this.allocate(size + before.size);
-    const put = (i: number, x: number, y: number, to: number, old?: { r: number; offX: number; offY: number }) => {
-      this.x[i] = x;
-      this.y[i] = y;
-      this.to[i] = to;
-      this.from[i] = old?.r ?? 0;
-      this.offX[i] = old?.offX ?? 0;
-      this.offY[i] = old?.offY ?? 0;
-      this.wait[i] = (x / this.w) * WAVE_MS;
-      this.span[i] = MORPH_MS;
+  private plan(before: Float32Array, goal: Float32Array): Trip {
+    const n = before.length / 3;
+    const m = goal.length / 3;
+    const count = Math.max(n, m);
+    // On the way to a page without a title, its text is already coming in.
+    const leaving = !m;
+    const trip: Trip = {
+      count,
+      each: leaving ? LEAVE_MS : TRAVEL_MS,
+      total: leaving ? LEAVE_MS : TRAVEL_MS + WAVE_MS + LOOSE_MS,
+      from: new Float32Array(count * 3),
+      to: new Float32Array(count * 3),
+      wait: new Float32Array(count),
     };
+    const a = order(before);
+    const b = order(goal);
     let bottom = 0;
-    for (let i = 0; i < size; i++) {
-      const [x, y, r] = goal.subarray(i * 3, i * 3 + 3);
-      const key = cell(x, y);
-      put(i, x, y, r, before.get(key));
-      before.delete(key);
-      bottom = Math.max(bottom, y);
+    for (let j = 1; j < goal.length; j += 3) bottom = Math.max(bottom, goal[j]);
+    for (let k = 0; k < count; k++) {
+      const i = a[Math.floor((k * n) / count)] * 3;
+      const j = b[Math.floor((k * m) / count)] * 3;
+      // With nothing on one side, the dots grow or shrink where they are.
+      if (n) trip.from.set(before.subarray(i, i + 3), k * 3);
+      else trip.from.set([goal[j], goal[j + 1], 0], k * 3);
+      if (m) trip.to.set(goal.subarray(j, j + 3), k * 3);
+      else trip.to.set([before[i], before[i + 1], 0], k * 3);
+      if (leaving) continue;
+      trip.wait[k] = Math.random() * LOOSE_MS;
+      // A second line of title sits where the new page has text, so it goes ahead.
+      if (trip.from[k * 3 + 1] > bottom) trip.wait[k] -= HEAD_START_MS;
+      else trip.wait[k] += (trip.to[k * 3] / this.w) * WAVE_MS;
     }
-    let i = size;
-    for (const old of before.values()) {
-      put(i, old.x, old.y, 0, old);
-      if (fewerRows && old.y > bottom) {
-        this.wait[i] = 0;
-        this.span[i] = CLEAR_MS;
-      }
-      i++;
-    }
-
-    this.count = i;
-    this.alive = size;
-    // The dots have new indexes, so look for the leaning ones among all of them.
-    if (this.bent) this.bent = [0, size - 1];
-    this.morphing = true;
-    this.started = 0;
-    this.wake();
+    return trip;
   }
 
-  private allocate(size: number) {
-    if (this.x.length >= size) return;
-    const make = () => new Float32Array(Math.ceil(size * 1.3));
-    [this.x, this.y, this.from, this.to] = [make(), make(), make(), make()];
-    [this.wait, this.span, this.offX, this.offY] = [make(), make(), make(), make()];
-  }
-
-  private radius(i: number, now: number): number {
-    if (!this.morphing) return this.to[i];
-    if (!this.started) return this.from[i];
-    const p = ease(clamp((now - this.started - this.wait[i]) / this.span[i], 0, 1));
-    return this.from[i] + (this.to[i] - this.from[i]) * p;
+  private each(start: number, end: number, visit: (x: number, y: number, r: number, i: number) => void) {
+    const { trip } = this;
+    if (!trip) {
+      for (let i = start; i < end; i++) visit(this.x[i] + this.offX[i], this.y[i] + this.offY[i], this.r[i], i);
+      return;
+    }
+    const time = this.started ? this.last - this.started : 0;
+    for (let i = start, o = start * 3; i < end; i++, o += 3) {
+      const p = ease(clamp((time - trip.wait[i]) / trip.each, 0, 1));
+      const far = Math.abs(trip.to[o] - trip.from[o]) + Math.abs(trip.to[o + 1] - trip.from[o + 1]) > this.grain;
+      const thin = far ? 1 - 0.9 * p * (1 - p) : 1;
+      visit(
+        trip.from[o] + (trip.to[o] - trip.from[o]) * p,
+        trip.from[o + 1] + (trip.to[o + 1] - trip.from[o + 1]) * p,
+        (trip.from[o + 2] + (trip.to[o + 2] - trip.from[o + 2]) * p) * thin,
+        i,
+      );
+    }
   }
 
   private wake() {
@@ -227,22 +253,20 @@ export class DotTitle {
     this.frame = 0;
     const dt = Math.min(50, now - this.last);
     this.last = now;
-    if (this.morphing && !this.started) this.started = now;
-    if (this.morphing && now - this.started > MORPH_MS + WAVE_MS) {
-      this.morphing = false;
-      this.count = this.alive;
+    if (this.trip) {
+      this.started ||= now;
+      if (now - this.started > this.trip.total) this.trip = null;
       this.paint();
     }
-    const bending = this.bend(dt);
-    if (this.morphing) this.paint();
-    if (this.morphing || bending) this.frame = requestAnimationFrame(this.tick);
+    const bending = !this.trip && this.bend(dt);
+    if (this.trip || bending) this.frame = requestAnimationFrame(this.tick);
   };
 
   // Dots near the pointer lean away a little and come back without bouncing.
   private bend(dt: number): boolean {
     const reach = clamp(this.w * 0.07, 54, 112);
     const push = this.grain * 4;
-    let lo = this.alive;
+    let lo = this.count;
     let hi = -1;
     if (this.pointer) {
       lo = this.after(this.pointer.x - reach);
@@ -250,7 +274,7 @@ export class DotTitle {
     }
     if (this.bent) {
       lo = Math.min(lo, this.bent[0]);
-      hi = Math.max(hi, Math.min(this.bent[1], this.alive - 1));
+      hi = Math.max(hi, Math.min(this.bent[1], this.count - 1));
     }
     if (hi < lo) {
       this.bent = null;
@@ -291,7 +315,7 @@ export class DotTitle {
         end = i;
       }
     }
-    if (!this.morphing) this.paint(this.x[lo], this.x[hi]);
+    this.paint(this.x[lo], this.x[hi]);
     this.bent = first < 0 ? null : [first, end];
     return moving;
   }
@@ -299,7 +323,7 @@ export class DotTitle {
   // Index of the first dot of the title at or past x
   private after(x: number): number {
     let lo = 0;
-    let hi = this.alive;
+    let hi = this.count;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
       if (this.x[mid] < x) lo = mid + 1;
@@ -313,7 +337,7 @@ export class DotTitle {
     const { ctx } = this;
     const pad = this.grain * 6;
     let from = 0;
-    let to = this.count;
+    let to = this.trip?.count ?? this.count;
     ctx.save();
     if (left !== undefined && right !== undefined) {
       // Whole device pixels, so the strip's edges leave no seam.
@@ -330,14 +354,11 @@ export class DotTitle {
     }
     ctx.fillStyle = this.ink;
     ctx.beginPath();
-    for (let i = from; i < to; i++) {
-      const r = this.radius(i, this.last);
-      if (r < 0.12) continue;
-      const x = this.x[i] + this.offX[i];
-      const y = this.y[i] + this.offY[i];
+    this.each(from, to, (x, y, r) => {
+      if (r < 0.12) return;
       ctx.moveTo(x + r, y);
       ctx.arc(x, y, r, 0, Math.PI * 2);
-    }
+    });
     ctx.fill();
     ctx.restore();
   }

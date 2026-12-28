@@ -45,6 +45,7 @@ const INK = "#ffffff";
 const MUT = "#969696";
 const SOFT = "#131313";
 const LINE = "#2e2e2e";
+const ORANGE = "#f97316";
 
 const FONTS = [
   { name: "Figtree", data: figtree(400), weight: 400, style: "normal" },
@@ -183,10 +184,10 @@ const posts = readdirSync(blogDir)
 // What global.css gives the classes the cover SVGs draw with
 const COVER_STYLE = `<style>
   .ill-bg { fill: ${SOFT} } .ill-paper { fill: ${BG} }
-  .ill-fill, .ill-accent, .ill-text, .fig-bar { fill: ${INK} }
+  .ill-fill, .ill-text { fill: ${INK} } .ill-accent, .fig-bar { fill: ${ORANGE} }
   .ill-fill-2, .ill-text-2, .ill-text-3 { fill: ${MUT} }
-  .ill-accent-dim { fill: ${SOFT} } .fig-bar-2 { fill: #3d3d3d }
-  .ill-line, .ill-line-accent { fill: none; stroke: ${INK} }
+  .ill-accent-dim { fill: rgba(249, 115, 22, 0.08) } .fig-bar-2 { fill: #533b2b }
+  .ill-line { fill: none; stroke: ${INK} } .ill-line-accent { fill: none; stroke: ${ORANGE} }
   .ill-line-2 { fill: none; stroke: ${MUT} } .ill-line-3 { fill: none; stroke: ${LINE} }
 </style>`;
 

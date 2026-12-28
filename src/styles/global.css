@@ -9,7 +9,24 @@
   --mut: #969696;
   --soft: #131313;
   --line: #2e2e2e;
-  --fig-2: #3d3d3d;
+
+  /* Covers and figures, the only colour on the site */
+  --accent: #f97316;
+  --accent-dim: rgba(249, 115, 22, 0.08);
+  --fig-bar: #f97316;
+  --fig-bar-2: #533b2b;
+  --fig-orange-fill: #2a1a0f;
+  --fig-orange-line: #8a4216;
+  --fig-orange-text: #fdba74;
+  --fig-green-fill: #172214;
+  --fig-green-line: #3d5c2e;
+  --fig-green-text: #b7dca2;
+  --fig-violet-fill: #1d1a2c;
+  --fig-violet-line: #4a4380;
+  --fig-violet-text: #c9c1f6;
+  --fig-blue-fill: #131e29;
+  --fig-blue-line: #33577c;
+  --fig-blue-text: #acd0f3;
 
   /* View-transition layer order: the light sheet is always on top */
   --vt-old-z: 2;
@@ -24,7 +41,23 @@
   --mut: #696969;
   --soft: #f4f4f4;
   --line: #dcdcdc;
-  --fig-2: #cdcdcd;
+
+  --accent: #c2410c;
+  --accent-dim: rgba(194, 65, 12, 0.06);
+  --fig-bar: #f97316;
+  --fig-bar-2: #fbd5b8;
+  --fig-orange-fill: #fff1e7;
+  --fig-orange-line: #f5b58a;
+  --fig-orange-text: #c2410c;
+  --fig-green-fill: #eef7e7;
+  --fig-green-line: #b7d7a1;
+  --fig-green-text: #3f6b28;
+  --fig-violet-fill: #f3f1fd;
+  --fig-violet-line: #cdc5f3;
+  --fig-violet-text: #5a49c2;
+  --fig-blue-fill: #eaf3fc;
+  --fig-blue-line: #b5d2f0;
+  --fig-blue-text: #2a64a0;
 
   --vt-old-z: 1;
   --vt-new-z: 2;
@@ -869,12 +902,12 @@ main:focus {
 .ill .ill-paper { fill: var(--bg); }
 .ill .ill-fill { fill: var(--ink); }
 .ill .ill-fill-2 { fill: var(--mut); }
-.ill .ill-accent { fill: var(--ink); }
-.ill .ill-accent-dim { fill: var(--soft); }
+.ill .ill-accent { fill: var(--accent); }
+.ill .ill-accent-dim { fill: var(--accent-dim); }
 .ill .ill-line { fill: none; stroke: var(--ink); }
 .ill .ill-line-2 { fill: none; stroke: var(--mut); }
 .ill .ill-line-3 { fill: none; stroke: var(--line); }
-.ill .ill-line-accent { fill: none; stroke: var(--ink); }
+.ill .ill-line-accent { fill: none; stroke: var(--accent); }
 .ill .ill-text { fill: var(--ink); font-family: var(--font-sans); }
 .ill .ill-text-2 { fill: var(--mut); font-family: var(--font-sans); }
 .ill .ill-text-3 { fill: var(--mut); font-family: var(--font-sans); }
@@ -884,9 +917,14 @@ main:focus {
 .ill .fig-node rect { fill: var(--bg); stroke: var(--ink); stroke-width: 1; }
 .ill .fig-node text { fill: var(--ink); font-size: 13px; font-weight: 500; }
 .ill .fig-neutral rect { stroke: var(--line); }
-.ill .fig-violet rect { fill: var(--soft); stroke: var(--mut); stroke-dasharray: 1 3; stroke-linecap: round; }
-.ill .fig-orange rect { fill: var(--ink); }
-.ill .fig-orange text { fill: var(--bg); }
+.ill .fig-orange rect { fill: var(--fig-orange-fill); stroke: var(--fig-orange-line); }
+.ill .fig-orange text { fill: var(--fig-orange-text); }
+.ill .fig-green rect { fill: var(--fig-green-fill); stroke: var(--fig-green-line); }
+.ill .fig-green text { fill: var(--fig-green-text); }
+.ill .fig-violet rect { fill: var(--fig-violet-fill); stroke: var(--fig-violet-line); }
+.ill .fig-violet text { fill: var(--fig-violet-text); }
+.ill .fig-blue rect { fill: var(--fig-blue-fill); stroke: var(--fig-blue-line); }
+.ill .fig-blue text { fill: var(--fig-blue-text); }
 .ill .fig-node .fig-sub { font-size: 12px; font-weight: 400; opacity: 0.68; }
 .ill .fig-node .fig-code { font-family: var(--font-mono); }
 .ill .fig-arrow { fill: none; stroke: var(--mut); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
@@ -899,15 +937,15 @@ main:focus {
 .ill .fig-value { fill: var(--ink); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ill .fig-axis { fill: var(--mut); font-size: 12px; font-variant-numeric: tabular-nums; }
 .ill .fig-code-label { fill: var(--mut); font-family: var(--font-mono); font-size: 12px; }
-.ill .fig-ratio { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.ill .fig-ratio { fill: var(--fig-orange-text); font-size: 13px; font-weight: 600; }
 .ill .fig-strong { fill: var(--ink); font-size: 13px; font-weight: 500; }
 .ill .fig-grid { fill: none; stroke: var(--line); stroke-width: 1; }
 .ill .fig-ref { fill: none; stroke: var(--mut); }
-.ill .fig-bar { fill: var(--ink); }
-.ill .fig-bar-2 { fill: var(--fig-2); }
+.ill .fig-bar { fill: var(--fig-bar); }
+.ill .fig-bar-2 { fill: var(--fig-bar-2); }
 .ill .fig-ring { fill: var(--soft); }
-.ill .fig-check { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.ill .fig-cross { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.ill .fig-check { fill: none; stroke: var(--fig-green-text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ill .fig-cross { fill: none; stroke: var(--fig-orange-text); stroke-width: 1.5; }
 
 .cover {
   display: block;
