@@ -240,8 +240,8 @@ export class DotTitle {
 
   // Dots near the pointer lean away a little and come back without bouncing.
   private bend(dt: number): boolean {
-    const reach = clamp(this.w * 0.05, 40, 74);
-    const push = this.grain * 2.1;
+    const reach = clamp(this.w * 0.07, 54, 112);
+    const push = this.grain * 4;
     let lo = this.alive;
     let hi = -1;
     if (this.pointer) {
@@ -311,7 +311,7 @@ export class DotTitle {
   // With a range, repaints only that vertical strip.
   private paint(left?: number, right?: number) {
     const { ctx } = this;
-    const pad = this.grain * 4;
+    const pad = this.grain * 6;
     let from = 0;
     let to = this.count;
     ctx.save();
