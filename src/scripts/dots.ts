@@ -10,11 +10,11 @@ export interface Line {
   font: string;
 }
 
-const TRAVEL_MS = 560;
-const WAVE_MS = 130;
-const LOOSE_MS = 90;
+const TRAVEL_MS = 460;
+const WAVE_MS = 90;
+const LOOSE_MS = 40;
 const LEAVE_MS = 170;
-const HEAD_START_MS = 150;
+const HEAD_START_MS = 120;
 const STRIPS = 72;
 const SAMPLES = 2;
 const MIN_COVER = 0.13;
