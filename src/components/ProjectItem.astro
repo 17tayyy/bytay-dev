@@ -1,5 +1,4 @@
 ---
-import Arrow from "./Arrow.astro";
 import ProjectTile from "./ProjectTile.astro";
 
 interface ProjectLink {
@@ -16,10 +15,9 @@ interface Props {
     tags: string[];
     links: ProjectLink[];
   };
-  flip?: boolean;
 }
 
-const { project, flip = false } = Astro.props;
+const { project } = Astro.props;
 const [primary] = project.links;
 
 function linkText(link: ProjectLink): string {
@@ -28,115 +26,82 @@ function linkText(link: ProjectLink): string {
 }
 ---
 
-<article class:list={["project", { flip }]} data-tile-owner>
-  <a href={primary.url} target="_blank" rel="noopener noreferrer" class="project-visual" tabindex="-1" aria-hidden="true">
+<article class="project dotted" data-tile-owner>
+  <a href={primary.url} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
     <ProjectTile slug={project.slug} name={project.name} />
   </a>
-  <div class="project-text">
-    <div class="project-id">
-      <h2 class="project-name">
-        <a href={primary.url} target="_blank" rel="noopener noreferrer">{project.name}</a>
-      </h2>
-      <span class="meta">{project.role}</span>
-    </div>
-    <p class="project-desc">{project.description}</p>
-    {project.tags.length > 0 && <p class="meta project-stack">{project.tags.join(" · ")}</p>}
-    <div class="project-links">
+  <div class="text">
+    <h2 class="section-title">
+      <a href={primary.url} target="_blank" rel="noopener noreferrer">{project.name}</a>
+    </h2>
+    <p class="meta">{project.role}</p>
+    <p class="desc">{project.description}</p>
+    {project.tags.length > 0 && <p class="meta">{project.tags.join(", ")}</p>}
+    <p class="links">
       {
         project.links.map((link) => (
-          <a href={link.url} target="_blank" rel="noopener noreferrer">
-            {linkText(link)} <Arrow dir="up-right" />
+          <a class="link" href={link.url} target="_blank" rel="noopener noreferrer">
+            {linkText(link)}
           </a>
         ))
       }
-    </div>
+    </p>
   </div>
 </article>
 
 <style>
   .project {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.5rem 3rem;
-    align-items: center;
-    padding: 2.75rem 0;
-    border-top: 1px solid var(--border);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 24px clamp(28px, 4vw, 70px);
+    padding: 32px 0 52px;
   }
 
-  .project:first-child {
-    padding-top: 0.5rem;
-    border-top: none;
-  }
-
-  .project.flip .project-visual {
-    order: 2;
-  }
-
-  .project-text {
+  .text {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.7rem;
   }
 
-  .project-id {
-    display: flex;
-    align-items: baseline;
-    gap: 0.65rem;
+  .desc {
+    max-width: 36em;
+    margin: 18px 0 14px;
+    font-size: 18px;
+    line-height: 1.58;
+    text-wrap: pretty;
   }
 
-  .project-name {
-    font-size: 1.4667rem;
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+  .section-title + .meta {
+    margin-top: 6px;
   }
 
-  .project-name a {
-    transition: color 0.15s;
-  }
-
-  .project:hover .project-name a {
-    color: var(--accent);
-  }
-
-  .project:hover :global(.tile) {
-    border-color: var(--border-2);
-  }
-
-  .project-desc {
-    font-size: 1rem;
-    line-height: 1.65;
-    color: var(--text-2);
-  }
-
-  .project-links {
+  .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 1.2rem;
+    gap: 4px 20px;
+    margin-top: 16px;
   }
 
-  .project-links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.9333rem;
-    color: var(--text-2);
-    transition: color 0.15s;
+  @media (min-width: 861px) {
+    .links {
+      margin-top: auto;
+      padding-top: 16px;
+    }
   }
 
-  .project-links a:hover {
-    color: var(--accent);
-  }
-
-  @media (max-width: 799px) {
+  @media (max-width: 860px) {
     .project {
       grid-template-columns: minmax(0, 1fr);
-      padding: 2rem 0;
+      padding: 26px 0 40px;
     }
 
-    .project.flip .project-visual {
-      order: 0;
+    .desc {
+      margin: 14px 0 12px;
+      font-size: 17px;
+    }
+
+    .section-title {
+      font-size: 32px;
     }
   }
 </style>

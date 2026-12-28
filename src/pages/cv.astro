@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Arrow from "../components/Arrow.astro";
+import PageTitle from "../components/PageTitle.astro";
 import cvData from "../data/cv.json";
 
 const {
@@ -23,363 +23,310 @@ function shortPeriod(period: string): string {
     )
     .replace(/\bpresent\b/, "Present");
 }
-
 ---
 
 <Layout
   title="Resume | Oscar Fernandez"
   description="Resume of Oscar Fernandez, Co-Founder and CTO at Intake. Backend, AI and infrastructure, with skills in Python, FastAPI, Claude, MCP, AWS, Terraform, Rust, and more."
 >
+  <PageTitle words={["Resume"]} description="The structured version." />
+
   <div class="cv">
-    <header class="cv-header">
-      <div class="cv-identity">
-        <h1 class="cv-name">{name}</h1>
-        <p class="cv-title">{title}</p>
-        <p class="cv-contact">
-          <a href={`mailto:${contact.email}`}>{contact.email}</a>
-          <a href={contact.github} target="_blank" rel="noopener noreferrer"
-            >{contact.github.replace("https://", "")}</a
-          >
-          <a href={contact.linkedin} target="_blank" rel="noopener noreferrer"
-            >LinkedIn</a
-          >
+    <header class="top">
+      <div>
+        <p class="name">{name}</p>
+        <p class="role">{title}</p>
+        <p class="contact">
+          <a class="link" href={`mailto:${contact.email}`}>{contact.email}</a>
+          <a class="link" href={contact.github} target="_blank" rel="noopener noreferrer">
+            {contact.github.replace("https://", "")}
+          </a>
+          <a class="link" href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </p>
       </div>
-      <a href="/CV_Oscar_Fernandez.pdf" download class="cv-download">
-        Download PDF
-      </a>
+      <a href="/CV_Oscar_Fernandez.pdf" download class="button">Download PDF</a>
     </header>
 
-    <section class="cv-section">
-      <h2 class="cv-section-title">Experience</h2>
-      {
-        experience.map((entry) => (
-          <div class="cv-entry">
-            <div>
-              <div class="cv-entry-head">
-                <h3 class="cv-entry-title">{entry.role}</h3>
+    <section class="section dotted">
+      <h2 class="section-title">Experience</h2>
+      <div class="entries">
+        {
+          experience.map((entry) => (
+            <div class="entry">
+              <div class="entry-head">
+                <h3>{entry.role}</h3>
                 <span class="meta">{shortPeriod(entry.period)}</span>
               </div>
-              <p class="cv-entry-sub">
-                {entry.company}
-                {entry.location && ` · ${entry.location}`}
-              </p>
+              <p>{[entry.company, entry.location].filter(Boolean).join(" · ")}</p>
+              {entry.description && <p>{entry.description}</p>}
+              <ul>
+                {entry.bullets.map((bullet) => (
+                  <li>{bullet}</li>
+                ))}
+              </ul>
+              {entry.tags.length > 0 && <p class="meta">{entry.tags.join(", ")}</p>}
             </div>
-            {entry.description && <p class="cv-text">{entry.description}</p>}
-            <ul class="cv-bullets">
-              {entry.bullets.map((bullet) => (
-                <li>{bullet}</li>
-              ))}
-            </ul>
-            {entry.tags.length > 0 && (
-              <p class="meta cv-stack">{entry.tags.join(", ")}</p>
-            )}
-          </div>
-        ))
-      }
+          ))
+        }
+      </div>
     </section>
 
-    <section class="cv-section">
-      <h2 class="cv-section-title">Projects</h2>
-      {
-        projects.map((project) => (
-          <div class="cv-entry">
-            <div class="cv-entry-head">
-              <h3 class="cv-entry-title">{project.name}</h3>
-              {project.link && (
-                <a
-                  href={project.link.url}
-                  class="cv-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {project.link.label === "github"
-                    ? "GitHub"
-                    : project.link.label}{" "}
-                  <Arrow dir="up-right" />
-                </a>
-              )}
+    <section class="section dotted">
+      <h2 class="section-title">Projects</h2>
+      <div class="entries">
+        {
+          projects.map((project) => (
+            <div class="entry">
+              <div class="entry-head">
+                <h3>{project.name}</h3>
+                {project.link && (
+                  <a class="link" href={project.link.url} target="_blank" rel="noopener noreferrer">
+                    {project.link.label === "github" ? "GitHub" : project.link.label}
+                  </a>
+                )}
+              </div>
+              <p>{project.description}</p>
+              <p class="meta">{project.stack.split(" / ").join(", ")}</p>
             </div>
-            <p class="cv-text">{project.description}</p>
-            <p class="meta cv-stack">{project.stack.split(" / ").join(", ")}</p>
-          </div>
-        ))
-      }
+          ))
+        }
+      </div>
     </section>
 
-    <section class="cv-section">
-      <h2 class="cv-section-title">Technical skills</h2>
-      <div class="cv-lines">
+    <section class="section dotted">
+      <h2 class="section-title">Technical skills</h2>
+      <dl class="pairs">
         {
           skills.map((skill) => (
-            <p>
-              <span class="cv-label">{skill.label}</span> {skill.value}
-            </p>
+            <div>
+              <dt>{skill.label}</dt>
+              <dd>{skill.value}</dd>
+            </div>
           ))
         }
-      </div>
+      </dl>
     </section>
 
-    <section class="cv-section">
-      <h2 class="cv-section-title">Education</h2>
-      {
-        education.map((entry) => (
-          <div class="cv-entry">
-            <div>
-              <div class="cv-entry-head">
-                <h3 class="cv-entry-title">{entry.degree}</h3>
+    <section class="section dotted">
+      <h2 class="section-title">Education</h2>
+      <div class="entries">
+        {
+          education.map((entry) => (
+            <div class="entry">
+              <div class="entry-head">
+                <h3>{entry.degree}</h3>
                 <span class="meta">{shortPeriod(entry.period)}</span>
               </div>
-              {entry.institution && (
-                <p class="cv-entry-sub">{entry.institution}</p>
-              )}
+              {entry.institution && <p>{entry.institution}</p>}
+              {entry.note && <p>{entry.note}</p>}
             </div>
-            {entry.note && <p class="cv-text">{entry.note}</p>}
-          </div>
-        ))
-      }
-    </section>
-
-    <section class="cv-section">
-      <h2 class="cv-section-title">Languages</h2>
-      <div class="cv-lines">
-        {
-          languages.map((lang) => (
-            <p>
-              <span class="cv-label">{lang.label}</span> {lang.value}
-            </p>
           ))
         }
       </div>
     </section>
 
-    <section class="cv-section">
-      <h2 class="cv-section-title">Additional training</h2>
-      {
-        training.map((entry) => (
-          <div class="cv-entry">
+    <section class="section dotted">
+      <h2 class="section-title">Languages</h2>
+      <dl class="pairs">
+        {
+          languages.map((language) => (
             <div>
-              <div class="cv-entry-head">
-                <h3 class="cv-entry-title">{entry.title}</h3>
+              <dt>{language.label}</dt>
+              <dd>{language.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="section dotted">
+      <h2 class="section-title">Additional training</h2>
+      <div class="entries">
+        {
+          training.map((entry) => (
+            <div class="entry">
+              <div class="entry-head">
+                <h3>{entry.title}</h3>
                 {entry.period && <span class="meta">{entry.period}</span>}
               </div>
-              {entry.subtitle && <p class="cv-entry-sub">{entry.subtitle}</p>}
+              {entry.subtitle && <p>{entry.subtitle}</p>}
+              {entry.note && <p>{entry.note}</p>}
             </div>
-            {entry.note && <p class="cv-text">{entry.note}</p>}
-          </div>
-        ))
-      }
+          ))
+        }
+      </div>
     </section>
   </div>
 </Layout>
 
 <style>
   .cv {
-    display: flex;
-    flex-direction: column;
-    gap: 3.25rem;
-    padding-top: 0.5rem;
+    font-size: 17.5px;
+    line-height: 1.55;
   }
 
-  .cv-header {
+  .top {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: flex-end;
-    gap: 1.25rem 2rem;
-    flex-wrap: wrap;
-  }
-
-  .cv-identity {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .cv-name {
-    font-size: 2rem;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-  }
-
-  .cv-title {
-    font-size: 1.0667rem;
-    color: var(--text-2);
-  }
-
-  .cv-contact {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.1rem;
-    margin-top: 0.3rem;
-    font-size: 0.8667rem;
-  }
-
-  .cv-contact a,
-  .cv-link {
-    color: var(--text-2);
-    transition: color 0.15s;
-  }
-
-  .cv-contact a:hover,
-  .cv-link:hover {
-    color: var(--accent);
-  }
-
-  .cv-download {
-    font-size: 0.9333rem;
-    color: var(--text);
-    padding: 0.5rem 0.95rem;
-    border: 1px solid var(--border-2);
-    border-radius: 6px;
-    transition:
-      color 0.15s,
-      border-color 0.15s;
-  }
-
-  .cv-download:hover {
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-
-  .cv-section {
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-  }
-
-  .cv-section-title {
-    font-size: 1.3333rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    margin-bottom: -0.25rem;
-  }
-
-  .cv-entry {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-  }
-
-  .cv-entry-head {
-    display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
+    gap: 24px 28px;
   }
 
-  .cv-entry-head > :last-child:not(:first-child) {
-    flex-shrink: 0;
-    white-space: nowrap;
+  .name {
+    display: none;
   }
 
-  @media (max-width: 559px) {
-    .cv-entry-head {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.1rem;
-    }
-  }
-
-  .cv-entry-title {
-    font-size: 1.0667rem;
+  .role {
+    font-size: clamp(24px, 2.2vw, 34px);
     font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.35;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
   }
 
-  .cv-entry-sub {
-    margin-top: 0.15rem;
-    font-size: 0.9667rem;
-    color: var(--text-2);
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 8px;
   }
 
-  .cv-text,
-  .cv-bullets {
-    font-size: 0.9667rem;
-    line-height: 1.6;
-    color: var(--text-2);
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 2.2fr);
+    gap: 0 clamp(28px, 4vw, 70px);
+    margin-top: clamp(48px, 5vw, 80px);
+    padding-top: 30px;
   }
 
-  .cv-bullets {
+  .entries,
+  .pairs {
+    max-width: 760px;
+  }
+
+  .entry + .entry {
+    margin-top: 40px;
+  }
+
+  .entry > * + * {
+    margin-top: 10px;
+  }
+
+  .entry > .entry-head + p {
+    margin-top: 2px;
+  }
+
+  .entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 24px;
+  }
+
+  .entry-head h3 {
+    font-size: 22px;
+    letter-spacing: -0.018em;
+    line-height: 1.25;
+  }
+
+  .entry ul {
+    padding-left: 1.1em;
     list-style: disc;
-    padding-left: 1.15rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
   }
 
-  .cv-bullets li::marker {
-    color: var(--text-3);
+  .entry li + li {
+    margin-top: 7px;
   }
 
-  .cv-stack {
-    line-height: 1.6;
+  .entry li::marker {
+    color: var(--mut);
   }
 
-  .cv-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    flex-shrink: 0;
-    font-size: 0.9333rem;
+  .entry ul + p {
+    margin-top: 14px;
   }
 
-  .cv-lines {
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    font-size: 0.9667rem;
-    line-height: 1.6;
-    color: var(--text-2);
+  .pairs > div {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 0 24px;
   }
 
-  .cv-label {
-    font-weight: 500;
-    color: var(--text);
-    margin-right: 0.35rem;
+  .pairs > div + div {
+    margin-top: 12px;
+  }
+
+  .pairs dt {
+    font-weight: 600;
+  }
+
+  @media (max-width: 860px) {
+    .section {
+      display: block;
+    }
+
+    .section-title {
+      padding-bottom: 22px;
+      font-size: 32px;
+    }
+
+    .pairs > div {
+      display: block;
+    }
   }
 
   @media print {
-    :root {
-      --bg: #ffffff;
-      --surface: #f9f9f9;
-      --surface-2: #f3f3f3;
-      --border: #e0e0e0;
-      --border-2: #c8c8c8;
-      --text: #111111;
-      --text-2: #444444;
-      --text-3: #666666;
-      --accent: #c2410c;
+    .cv {
+      font-size: 10.5pt;
+      line-height: 1.4;
     }
 
-    body {
-      background: #fff;
-    }
-
-    .cv-download {
+    .button,
+    :global(.title-band),
+    :global(.title-desc) {
       display: none;
     }
 
-    .site-main {
-      padding: 0;
+    .name {
+      display: block;
+      font-size: 24pt;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
     }
 
-    .container {
-      padding: 0;
-      max-width: 100%;
+    .role {
+      font-size: 14pt;
+      font-weight: 500;
     }
 
-    .cv {
-      gap: 2rem;
+    .section {
+      display: block;
+      margin-top: 22pt;
+      padding-top: 12pt;
     }
 
-    .cv-entry {
+    .section-title {
+      padding-bottom: 8pt;
+      font-size: 16pt;
+    }
+
+    .entries,
+    .pairs {
+      max-width: none;
+    }
+
+    .entry-head h3 {
+      font-size: 12pt;
+    }
+
+    .entry {
       break-inside: avoid;
     }
 
-    a {
-      color: inherit;
+    .entry + .entry {
+      margin-top: 14pt;
     }
 
     @page {

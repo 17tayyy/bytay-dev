@@ -1,0 +1,18 @@
+---
+// The page's h1. scripts/title.ts redraws it in dots on the canvas behind it.
+interface Props {
+  words: string[];
+  description?: string;
+  fill?: boolean;
+}
+
+const { words, description, fill = false } = Astro.props;
+const longest = Math.max(...words.map((word) => word.length));
+---
+
+<div class="title-band">
+  <h1 class:list={["page-title", { "page-title-fill": fill }]} data-title style={`--chars: ${longest}`}>
+    {words.map((word) => <Fragment><span data-line>{word}</span>{" "}</Fragment>)}
+  </h1>
+</div>
+{description && <p class="title-desc">{description}</p>}

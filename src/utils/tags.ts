@@ -1,11 +1,11 @@
-import type { CollectionEntry } from "astro:content";
+import type { Post } from "./posts";
 import { TOPICS } from "./topics";
 
 export function tagSlug(tag: string): string {
   return tag.toLowerCase().trim().replace(/\s+/g, "-");
 }
 
-export function getAllTags(posts: CollectionEntry<"blog">[]) {
+export function getAllTags(posts: Post[]) {
   return TOPICS.map((tag) => ({
     tag,
     slug: tagSlug(tag),
@@ -14,7 +14,7 @@ export function getAllTags(posts: CollectionEntry<"blog">[]) {
 }
 
 export function getPostsByTagSlug(
-  posts: CollectionEntry<"blog">[],
+  posts: Post[],
   slug: string,
 ) {
   return posts.filter((post) =>
@@ -23,8 +23,8 @@ export function getPostsByTagSlug(
 }
 
 export function getRelatedPosts(
-  current: CollectionEntry<"blog">,
-  posts: CollectionEntry<"blog">[],
+  current: Post,
+  posts: Post[],
   limit = 2,
 ) {
   const currentTags = new Set(current.data.tags.map(tagSlug));

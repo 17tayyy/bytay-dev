@@ -1,15 +1,17 @@
 ---
+import { getAllTags } from "../utils/tags";
+import type { Post } from "../utils/posts";
+
 interface Props {
-  topics: { tag: string; slug: string; count: number }[];
-  total: number;
+  posts: Post[];
   active?: string;
 }
 
-const { topics, total, active } = Astro.props;
+const { posts, active } = Astro.props;
 
 const tabs = [
-  { label: "All", href: "/blog/", count: total, isActive: !active },
-  ...topics.map(({ tag, slug, count }) => ({
+  { label: "All", href: "/blog/", count: posts.length, isActive: !active },
+  ...getAllTags(posts).map(({ tag, slug, count }) => ({
     label: tag,
     href: `/blog/tags/${slug}/`,
     count,
@@ -18,62 +20,73 @@ const tabs = [
 ];
 ---
 
-<nav class="topic-tabs" aria-label="Topics">
+<nav class="topics" aria-label="Topics">
   {
-    tabs.map((tab) => (
-      <a
-        href={tab.href}
-        class="topic-tab"
-        data-active={tab.isActive ? "true" : "false"}
-        aria-current={tab.isActive ? "page" : undefined}
-      >
-        {tab.label} <span class="meta topic-count">{tab.count}</span>
+    tabs.map(({ label, href, count, isActive }) => (
+      <a {href} class="topic" aria-current={isActive ? "page" : undefined}>
+        <span class="topic-name">{label}</span> <span class="topic-count">{count}</span>
       </a>
     ))
   }
 </nav>
 
+<script>
+  // On a phone the row scrolls, so bring the current topic into sight.
+  const reveal = () => {
+    const current = document.querySelector<HTMLElement>(".topic[aria-current]");
+    const row = current?.parentElement;
+    if (row) row.scrollLeft = current.offsetLeft - row.offsetLeft - (row.clientWidth - current.offsetWidth) / 2;
+  };
+  reveal();
+  document.addEventListener("astro:after-swap", reveal);
+</script>
+
 <style>
-  .topic-tabs {
+  .topics {
     display: flex;
-    column-gap: 1.45rem;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 2.25rem;
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    gap: 2px 26px;
+    margin-top: -12px;
+    padding-bottom: 28px;
+    font-size: 18px;
   }
 
-  .topic-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* On narrow screens the tabs scroll; the fade hints there are more */
-  @media (max-width: 639px) {
-    .topic-tabs {
-      padding-right: 2rem;
-      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
-    }
-  }
-
-  .topic-tab {
-    flex-shrink: 0;
+  .topic {
+    display: inline-flex;
+    gap: 6px;
+    padding: 9px 0;
+    color: var(--mut);
     white-space: nowrap;
-    padding: 0.4rem 0 0.65rem;
-    font-size: 0.9333rem;
-    color: var(--text-2);
-    transition: color 0.15s;
+    transition: color 0.2s;
   }
 
-  .topic-tab:hover {
-    color: var(--accent);
-  }
-
-  .topic-tab[data-active="true"] {
-    color: var(--text);
-    box-shadow: inset 0 -2px 0 var(--accent);
+  .topic:hover,
+  .topic[aria-current] {
+    color: var(--ink);
   }
 
   .topic-count {
-    font-size: 0.8rem;
+    color: var(--mut);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .topic[aria-current] .topic-name {
+    text-decoration: underline dotted 3px;
+    text-underline-offset: 0.36em;
+  }
+
+  @media (max-width: 860px) {
+    .topics {
+      flex-wrap: nowrap;
+      gap: 22px;
+      margin: -14px calc(-1 * var(--px)) 0;
+      padding: 0 var(--px) 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .topics::-webkit-scrollbar {
+      display: none;
+    }
   }
 </style>

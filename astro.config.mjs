@@ -18,17 +18,20 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
-      weights: [400, 500, 600],
+      name: 'Figtree',
+      cssVariable: '--font-figtree',
+      weights: ['400 700'],
       styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
     },
     {
       provider: fontProviders.fontsource(),
-      name: 'JetBrains Mono',
-      cssVariable: '--font-jetbrains-mono',
-      weights: [400, 500],
+      name: 'Geist Mono',
+      cssVariable: '--font-geist-mono',
+      weights: ['400 500'],
       styles: ['normal'],
+      subsets: ['latin'],
       fallbacks: ['monospace'],
     },
   ],
@@ -41,11 +44,7 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      themes: {
-        light: 'github-light',
-        dark: 'github-dark',
-      },
-      defaultColor: false,
+      theme: 'css-variables',
       wrap: false,
     },
     remarkPlugins: [remarkAlert],

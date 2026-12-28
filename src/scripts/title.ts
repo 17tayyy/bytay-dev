@@ -1,0 +1,68 @@
+import { DotTitle, type Line } from "./dots";
+
+// Draws the page's h1 on the canvas that every page shares, so going from one page
+// to the next turns one title into the other.
+export function startTitle() {
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-dots]")!;
+  const dots = new DotTitle(canvas);
+  const pen = document.createElement("canvas").getContext("2d")!;
+  let ready = false;
+  let scrolled = 0;
+
+  function readLines(): Line[] {
+    const origin = canvas.getBoundingClientRect();
+    return [...document.querySelectorAll<HTMLElement>("[data-title] [data-line]")].map((el) => {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const size = parseFloat(style.fontSize);
+      const font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
+      pen.font = font;
+      const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText("x");
+      return {
+        text: el.textContent!.trim(),
+        x: box.left - origin.left,
+        baseline: box.top - origin.top + (box.height - up - down) / 2 + up,
+        size,
+        spacing: parseFloat(style.letterSpacing) || 0,
+        font,
+      };
+    });
+  }
+
+  const tint = () => dots.tint(getComputedStyle(document.documentElement).color);
+
+  // The new page starts at the top (or where it was left), so the dots are first put
+  // where the reader last saw them.
+  document.addEventListener("astro:before-swap", () => {
+    scrolled = canvas.getBoundingClientRect().top;
+  });
+  document.addEventListener("astro:after-swap", () => {
+    if (!ready) return;
+    dots.fit();
+    dots.scroll(scrolled - canvas.getBoundingClientRect().top);
+    dots.show(readLines());
+  });
+
+  addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    const box = canvas.getBoundingClientRect();
+    if (box.bottom > 0) dots.point(event.clientX - box.left, event.clientY - box.top);
+  });
+  document.documentElement.addEventListener("pointerleave", () => dots.leave());
+
+  async function start() {
+    const line = document.querySelector<HTMLElement>("[data-title] [data-line]");
+    const style = getComputedStyle(line ?? document.body);
+    await document.fonts.load(`700 100px ${style.fontFamily}`, "Oscar").catch(() => {});
+    ready = true;
+    dots.fit();
+    tint();
+    dots.show(readLines());
+    new ResizeObserver(() => {
+      if (dots.fit()) dots.show(readLines(), true);
+    }).observe(canvas);
+  }
+  start();
+
+  return { tint };
+}
