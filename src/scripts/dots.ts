@@ -262,10 +262,10 @@ export class DotTitle {
     if (this.trip || bending) this.frame = requestAnimationFrame(this.tick);
   };
 
-  // Dots near the pointer lean away a little and come back without bouncing.
+  // Dots near the pointer lean away and come back without bouncing, so it leaves a wake.
   private bend(dt: number): boolean {
-    const reach = clamp(this.w * 0.07, 54, 112);
-    const push = this.grain * 4;
+    const reach = clamp(this.w * 0.1, 74, 160);
+    const push = this.grain * 8;
     let lo = this.count;
     let hi = -1;
     if (this.pointer) {
@@ -281,25 +281,25 @@ export class DotTitle {
       return false;
     }
 
-    const follow = 1 - Math.exp(-dt / 80);
-    const settle = 1 - Math.exp(-dt / 150);
     let first = -1;
     let end = -1;
     let moving = false;
     for (let i = lo; i <= hi; i++) {
       let tx = 0;
       let ty = 0;
+      let near = 0;
       if (this.pointer) {
         const dx = this.x[i] - this.pointer.x;
         const dy = this.y[i] - this.pointer.y;
         const d = Math.hypot(dx, dy);
         if (d < reach && d > 0.01) {
-          const f = (1 - (d / reach) ** 2) ** 2;
-          tx = (dx / d) * f * push;
-          ty = (dy / d) * f * push;
+          near = 1 - (d / reach) ** 2;
+          tx = (dx / d) * near ** 2 * push;
+          ty = (dy / d) * near ** 2 * push;
         }
       }
-      const rate = tx || ty ? follow : settle;
+      // Quick to move away and slow to come back, with no step between the two
+      const rate = 1 - Math.exp(-dt / (300 - 235 * near));
       const dx = tx - this.offX[i];
       const dy = ty - this.offY[i];
       if (Math.abs(dx) + Math.abs(dy) > 0.05) {
@@ -335,7 +335,7 @@ export class DotTitle {
   // With a range, repaints only that vertical strip.
   private paint(left?: number, right?: number) {
     const { ctx } = this;
-    const pad = this.grain * 6;
+    const pad = this.grain * 10;
     let from = 0;
     let to = this.trip?.count ?? this.count;
     ctx.save();
