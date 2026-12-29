@@ -16,7 +16,7 @@ const { post, featured = false, heading: Heading = "h2" } = Astro.props;
   <a href={postHref(post)}>
     <Cover id={post.id} />
     <div class="head">
-      <Heading class="title">{post.data.title}</Heading>
+      <Heading class="title" data-post-title>{post.data.title}</Heading>
       <PostMeta {post} topics />
     </div>
     <p class="desc">{post.data.description}</p>

@@ -447,7 +447,7 @@ main:focus {
 
 /* Holding a finger on the letters moves their dots, it does not select them */
 @media (pointer: coarse) {
-  .page-title {
+  [data-title] {
     -webkit-user-select: none;
     user-select: none;
   }
@@ -457,7 +457,8 @@ main:focus {
   font-size: var(--title-size);
 }
 
-:root[data-js]:not([data-plain]) .page-title {
+/* What the canvas is drawing: the page's title, and a post's on its way to or from its page */
+:root[data-js]:not([data-plain]) :is([data-title], [data-flying]) {
   color: transparent;
 }
 
@@ -1037,8 +1038,11 @@ main:focus {
     padding: 0 0 12pt;
   }
 
-  :root[data-js] .page-title {
+  .title-band .page-title {
     font-size: 28pt;
+  }
+
+  :root[data-js] [data-title] {
     color: inherit !important;
   }
 

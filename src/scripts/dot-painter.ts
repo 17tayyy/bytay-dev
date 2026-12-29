@@ -24,7 +24,8 @@ void main() {
   centre = floor(cell.xy * ratio * 2.0 + 0.5) / 2.0;
   radius = dot.z * ratio;
   source = piece ? cell.z : -1.0;
-  box = erase ? side : piece ? side + 2.0 : ceil(radius) * 2.0 + 2.0;
+  // Whole, the pieces only touch: where they overlap, the edge of the type is drawn twice.
+  box = erase ? side : piece ? side + min(2.0, dot.w * 20.0) : ceil(radius) * 2.0 + 2.0;
   gl_PointSize = box;
   gl_Position = vec4(at.x / size.x * 2.0 - 1.0, 1.0 - at.y / size.y * 2.0, 0.0, 1.0);
 }`;
@@ -32,22 +33,26 @@ void main() {
 const DOT_FRAGMENT = `
 precision highp float;
 uniform sampler2D now, before;
-uniform vec2 size;
+// Width of the type, the row it starts at and its height
+uniform vec3 nowBox, beforeBox;
 uniform vec4 ink;
 varying vec2 centre;
 varying float box, radius, source;
 void main() {
   vec2 p = (gl_PointCoord - 0.5) * box;
   if (source < -0.5) gl_FragColor = ink * clamp(radius - length(p) + 0.5, 0.0, 1.0);
-  else if (source < 0.5) gl_FragColor = texture2D(now, (centre + p) / size);
-  else gl_FragColor = texture2D(before, (centre + p) / size);
+  else if (source < 0.5) gl_FragColor = texture2D(now, (centre + p - vec2(0.0, nowBox.y)) / nowBox.xz);
+  else gl_FragColor = texture2D(before, (centre + p - vec2(0.0, beforeBox.y)) / beforeBox.xz);
 }`;
 
 const TYPE_VERTEX = `
 attribute vec2 corner;
+uniform float height;
+uniform vec3 nowBox;
 varying vec2 at;
 void main() {
   at = vec2(corner.x + 1.0, 1.0 - corner.y) / 2.0;
+  at.y = (at.y * height - nowBox.y) / nowBox.z;
   gl_Position = vec4(corner, 0.0, 1.0);
 }`;
 
@@ -64,7 +69,12 @@ export class DotPainter {
   private dots!: WebGLProgram;
   private at: Record<string, WebGLUniformLocation | null> = {};
   private type!: WebGLProgram;
+  private typeAt: Record<string, WebGLUniformLocation | null> = {};
   private textures: WebGLTexture[] = [];
+  private boxes = [
+    [1, 0, 1],
+    [1, 0, 1],
+  ];
   private data!: WebGLBuffer;
   private corners!: WebGLBuffer;
 
@@ -80,8 +90,9 @@ export class DotPainter {
     const { gl } = this;
     this.dots = this.program(DOT_VERTEX, DOT_FRAGMENT);
     this.type = this.program(TYPE_VERTEX, TYPE_FRAGMENT);
-    for (const name of ["size", "ratio", "side", "erase", "ink", "before"])
+    for (const name of ["size", "ratio", "side", "erase", "ink", "before", "nowBox", "beforeBox"])
       this.at[name] = gl.getUniformLocation(this.dots, name);
+    for (const name of ["height", "nowBox"]) this.typeAt[name] = gl.getUniformLocation(this.type, name);
     this.data = gl.createBuffer()!;
     this.corners = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.corners);
@@ -102,12 +113,19 @@ export class DotPainter {
   // Keeps the type there was as the one being left.
   turn() {
     this.textures.reverse();
+    this.boxes.reverse();
   }
 
-  load(type: HTMLCanvasElement) {
+  shift(rows: number) {
+    for (const box of this.boxes) box[1] += rows;
+  }
+
+  // Takes the type, which starts at this row of the canvas and has nothing at its edges.
+  load(type: HTMLCanvasElement, top: number) {
     const { gl } = this;
     gl.bindTexture(gl.TEXTURE_2D, this.textures[NOW]);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, type);
+    this.boxes[NOW] = [type.width, top, type.height];
   }
 
   // The type, if it is at rest, with a hole where each dot has come loose, and the dots on top
@@ -126,6 +144,8 @@ export class DotPainter {
       gl.useProgram(this.type);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.corners);
       this.attribute(this.type, "corner", 2, 0, 0);
+      gl.uniform1f(this.typeAt.height, canvas.height);
+      gl.uniform3fv(this.typeAt.nowBox, this.boxes[NOW]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     if (!count) return;
@@ -136,6 +156,8 @@ export class DotPainter {
     gl.uniform1f(at.side, side);
     gl.uniform4f(at.ink, ink[0], ink[1], ink[2], 1);
     gl.uniform1i(at.before, BEFORE);
+    gl.uniform3fv(at.nowBox, this.boxes[NOW]);
+    gl.uniform3fv(at.beforeBox, this.boxes[BEFORE]);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.data);
     gl.bufferData(gl.ARRAY_BUFFER, dots.subarray(0, count * FIELDS), gl.DYNAMIC_DRAW);
     this.attribute(this.dots, "dot", 4, FIELDS, 0);
