@@ -136,11 +136,12 @@ export class DotTitle {
     const before = this.current();
     const old = this.settled && !this.trip && !this.bent ? this.type : null;
     const goal = this.stamp(lines);
+    const left = this.lines;
     this.lines = lines;
     this.type = this.set(lines);
     this.rest(goal);
     this.settled = true;
-    this.trip = jump || calm.matches ? null : this.plan(before, goal, old);
+    this.trip = jump || calm.matches ? null : this.plan(before, goal, left, old);
     this.started = 0;
     if (this.trip) this.wake();
     else this.paint();
@@ -152,6 +153,7 @@ export class DotTitle {
     const now = this.current();
     for (let i = 1; i < now.length; i += 3) now[i] += dy;
     this.rest(Math.abs(dy) > this.h ? new Float32Array(0) : now);
+    this.lines = this.lines.map((l) => ({ ...l, baseline: l.baseline + dy }));
     this.settled = false;
     this.trip = null;
   }
@@ -237,7 +239,7 @@ export class DotTitle {
     return out;
   }
 
-  private plan(before: Float32Array, goal: Float32Array, type: HTMLCanvasElement | null): Trip {
+  private plan(before: Float32Array, goal: Float32Array, left: Line[], type: HTMLCanvasElement | null): Trip {
     const n = before.length / 3;
     const m = goal.length / 3;
     const count = Math.max(n, m);
@@ -256,6 +258,8 @@ export class DotTitle {
     const b = order(goal);
     let bottom = 0;
     for (let j = 1; j < goal.length; j += 3) bottom = Math.max(bottom, goal[j]);
+    // A line of the old title that sits where the new page has text goes ahead, all of it at once.
+    const early = left.filter((l) => l.baseline > bottom + this.grain * 3);
     for (let k = 0; k < count; k++) {
       const i = a[Math.floor((k * n) / count)] * 3;
       const j = b[Math.floor((k * m) / count)] * 3;
@@ -266,8 +270,9 @@ export class DotTitle {
       else trip.to.set([before[i], before[i + 1], 0], k * 3);
       if (leaving) continue;
       trip.wait[k] = Math.random() * LOOSE_MS;
-      // A second line of title sits where the new page has text, so it goes ahead.
-      if (trip.from[k * 3 + 1] > bottom) trip.wait[k] -= HEAD_START_MS;
+      const y = trip.from[k * 3 + 1];
+      if (early.some((l) => y > l.baseline - l.size * 0.78 && y < l.baseline + l.size * 0.3))
+        trip.wait[k] -= HEAD_START_MS;
       else trip.wait[k] += (trip.to[k * 3] / this.w) * WAVE_MS;
     }
     return trip;

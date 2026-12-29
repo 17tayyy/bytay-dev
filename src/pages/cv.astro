@@ -1,482 +1,340 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import PageTitle from "../components/PageTitle.astro";
-import cvData from "../data/cv.json";
+import cv from "../data/cv.json";
 
-const { name, title, contact, experience, projects, education, training, skills, languages } = cvData;
-
-function shortPeriod(period: string): string {
-  return period
-    .replace(
-      /\b(January|February|March|April|June|July|August|September|October|November|December)\b/g,
-      (month) => month.slice(0, 3),
-    )
-    .replace(/\bpresent\b/, "Present");
-}
+// "a **b** c" as pieces, the odd ones in bold
+const pieces = (text: string) => text.split("**");
+const away = (url: string) => (url.startsWith("https:") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 ---
 
 <Layout
   title="Resume | Oscar Fernandez"
   description="Resume of Oscar Fernandez, Co-Founder and CTO at Intake. Backend, AI and infrastructure, with skills in Python, FastAPI, Claude, MCP, AWS, Terraform, Rust, and more."
 >
-  <PageTitle words={["Resume"]} description="The structured version." />
-
   <div class="cv">
     <header class="top">
-      <div>
-        <p class="name">{name}</p>
-        <p class="role">{title}</p>
-        <p class="contact">
-          <a class="link" href={`mailto:${contact.email}`}>{contact.email}</a>
-          <a class="link" href={contact.github} target="_blank" rel="noopener noreferrer">
-            {contact.github.replace("https://", "")}
-          </a>
-          <a class="link" href={contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </p>
-      </div>
+      <h1 class="page-title name" data-title><span data-line>{cv.name}</span></h1>
+      <ul class="contact">
+        <li>{cv.place}</li>
+        {
+          cv.contact.map((item) => (
+            <li>
+              <a class="link" href={item.url} {...away(item.url)}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
       <a href="/CV_Oscar_Fernandez.pdf" download class="button">Download PDF</a>
     </header>
 
-    <section class="section dotted">
-      <h2 class="section-title">Experience</h2>
+    <section>
+      <h2>Experience</h2>
       {
-        experience.map((job) => (
-          <article class="job">
-            <header>
-              <h3>{job.company.split(" · ")[0]}</h3>
-              <p>{job.role}</p>
-              <p class="meta">{[...job.company.split(" · ").slice(1), job.location].join(", ")}</p>
-              <p class="meta">{shortPeriod(job.period)}</p>
-            </header>
-            <div class="work">
-              <p class="lead">{job.description}</p>
-              <ul class="did">
-                {job.bullets.map((bullet) => (
-                  <li>
-                    <h4>{bullet.label}</h4>
-                    <p>{bullet.text}</p>
-                  </li>
-                ))}
-              </ul>
-              <p class="meta stack">{job.tags.join(", ")}</p>
+        cv.experience.map((job) => (
+          <article>
+            <div class="head">
+              <h3>{job.role}</h3>
+              <p class="when">{job.period}</p>
+              <p class="meta">{job.company}</p>
+              <p class="meta where">{job.place}</p>
             </div>
+            <ul class="points">
+              {job.bullets.map((text) => (
+                <li>{pieces(text).map((piece, i) => (i % 2 ? <strong>{piece}</strong> : piece))}</li>
+              ))}
+            </ul>
           </article>
         ))
       }
     </section>
 
-    <section class="section dotted">
-      <h2 class="section-title">Projects</h2>
-      <ul class="projects">
-        {
-          projects.map((project) => (
-            <li>
+    <section>
+      <h2>Projects</h2>
+      {
+        cv.projects.map((project) => (
+          <article>
+            <div class="head">
               <h3>
-                {project.link ? (
-                  <a class="link" href={project.link.url} target="_blank" rel="noopener noreferrer">
-                    {project.name}
+                {project.name}
+                {project.stack && <span class="meta stack">{project.stack}</span>}
+              </h3>
+              <p class="where">
+                {project.link.url ? (
+                  <a class="link" href={project.link.url} {...away(project.link.url)}>
+                    {project.link.label}
                   </a>
                 ) : (
-                  project.name
+                  <span class="meta">{project.link.label}</span>
                 )}
-              </h3>
-              <p>{project.description}</p>
-              <p class="meta">{project.stack.split(" / ").join(", ")}</p>
-            </li>
-          ))
-        }
-      </ul>
+              </p>
+            </div>
+            <p class="text">
+              {pieces(project.description).map((piece, i) => (i % 2 ? <strong>{piece}</strong> : piece))}
+            </p>
+          </article>
+        ))
+      }
     </section>
 
-    <section class="section dotted">
-      <h2 class="section-title">Technical skills</h2>
-      <dl class="columns">
+    <section>
+      <h2>Technical skills</h2>
+      <dl>
         {
-          skills.map((skill) => (
+          cv.skills.map((skill) => (
             <div>
-              <dt>{skill.label}</dt>
-              <dd>{skill.value}</dd>
+              <dt>{skill.label}:</dt> <dd>{skill.value}</dd>
             </div>
           ))
         }
       </dl>
     </section>
 
-    <div class="columns last dotted">
-      <section class="wide">
-        <h2 class="section-title">Education</h2>
-        <ul class="pair">
-          {
-            education.map((entry) => (
-              <li>
-                <h3>{entry.degree}</h3>
-                <p>{entry.institution}</p>
-                <p class="meta">{shortPeriod(entry.period)}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-
-      <section>
-        <h2 class="section-title">Additional training</h2>
-        <ul>
-          {
-            training.map((entry) => (
-              <li>
-                <h3>{entry.title}</h3>
-                <p>{entry.note}</p>
-                <p class="meta">{entry.period}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-
-      <section>
-        <h2 class="section-title">Languages</h2>
-        <dl class="tongues">
-          {
-            languages.map((language) => (
-              <div>
-                <dt>{language.label}</dt>
-                <dd>{language.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </section>
-    </div>
+    <section>
+      <h2>Education</h2>
+      {
+        cv.education.map((entry) => (
+          <article class="head">
+            <h3>{entry.degree}</h3>
+            <p class="when">{entry.period}</p>
+            <p class="meta">{entry.school}</p>
+            <p class="meta where">{entry.place}</p>
+          </article>
+        ))
+      }
+      <dl>
+        <div><dt>Languages:</dt> <dd>{cv.languages}</dd></div>
+      </dl>
+    </section>
   </div>
 </Layout>
 
 <style>
   .cv {
-    --gap: clamp(28px, 3.4vw, 60px);
-    font-size: 17px;
+    max-width: 880px;
+    margin: 0 auto;
+    font-size: 16.5px;
     line-height: 1.5;
   }
 
-  .name {
-    display: none;
-  }
-
   .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px 28px;
+    padding-top: clamp(20px, 5vh, 52px);
+    text-align: center;
   }
 
-  .role {
-    font-size: clamp(24px, 2.2vw, 34px);
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.12;
+  .name {
+    font-size: min(76px, calc((100vw - 2 * var(--px)) / 7.55));
+    line-height: 1.1;
+  }
+
+  /* As wide as the text, which is what the canvas reads */
+  .name [data-line] {
+    display: inline-block;
   }
 
   .contact {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 20px;
-    margin-top: 8px;
+    justify-content: center;
+    gap: 2px 20px;
+    margin-top: 14px;
+    font-size: 16px;
   }
 
-  .section,
-  .last {
-    margin-top: clamp(48px, 4.6vw, 76px);
-    padding-top: 30px;
+  .button {
+    margin-top: 24px;
+    padding: 10px 20px;
+    font-size: 16px;
   }
 
-  .section > .section-title {
-    margin-bottom: clamp(26px, 2.4vw, 38px);
+  section {
+    margin-top: 48px;
   }
 
-  h3,
-  h4,
-  dt {
-    font-weight: 600;
-    letter-spacing: -0.012em;
-    line-height: 1.3;
-  }
-
-  /* Every block sits on the same four columns */
-  .job,
-  .projects li,
-  .columns {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 40px var(--gap);
-  }
-
-  .job > header {
-    position: sticky;
-    top: calc(var(--header-height) + 16px);
-    align-self: start;
-  }
-
-  .work {
-    grid-column: span 3;
-  }
-
-  .job + .job {
-    margin-top: clamp(48px, 4.4vw, 72px);
-  }
-
-  .job h3 {
-    margin-bottom: 6px;
-    font-size: clamp(24px, 1.9vw, 30px);
+  h2 {
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    font-size: 25px;
     letter-spacing: -0.025em;
     line-height: 1.1;
+    border-bottom: 1px solid var(--ink);
   }
 
-  .lead {
-    max-width: 38em;
-    font-size: clamp(19px, 1.4vw, 22px);
-    font-weight: 500;
-    letter-spacing: -0.014em;
-    line-height: 1.38;
-    text-wrap: pretty;
-  }
-
-  .did {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px var(--gap);
+  article + article,
+  article + dl {
     margin-top: 28px;
   }
 
-  .did p {
-    margin-top: 3px;
-    max-width: 34em;
-    text-wrap: pretty;
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 28px;
+    align-items: baseline;
+  }
+
+  h3 {
+    font-size: 18px;
+    letter-spacing: -0.012em;
+    line-height: 1.4;
+  }
+
+  .when,
+  .where {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   .stack {
-    max-width: 48em;
-    margin-top: 28px;
+    margin-left: 10px;
+    font-size: 16.5px;
+    font-weight: 400;
+    letter-spacing: 0;
   }
 
-  .projects li + li {
-    margin-top: 26px;
+  .points {
+    margin-top: 10px;
+    padding-left: 1.15em;
+    list-style: disc;
   }
 
-  .projects h3 {
-    font-size: 20px;
-    line-height: 1.28;
+  .points li + li {
+    margin-top: 5px;
   }
 
-  .projects p:not(.meta) {
-    grid-column: span 2;
-    max-width: 44em;
+  .points li::marker {
+    color: var(--mut);
+  }
+
+  .points li,
+  .text {
     text-wrap: pretty;
   }
 
-  .columns dd,
-  .last p {
-    margin-top: 3px;
+  .text {
+    margin-top: 4px;
   }
 
-  .wide {
-    grid-column: span 2;
+  strong,
+  dt {
+    font-weight: 600;
   }
 
-  .last .section-title {
-    margin-bottom: 20px;
-    font-size: clamp(22px, 1.8vw, 28px);
+  dt,
+  dd {
+    display: inline;
   }
 
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px var(--gap);
+  dl div + div {
+    margin-top: 6px;
   }
 
-  .tongues div + div {
-    margin-top: 10px;
-  }
-
-  .tongues dd {
-    margin-top: 0;
-  }
-
-  @media (max-width: 1100px) {
-    .projects li {
-      row-gap: 6px;
+  @media (max-width: 700px) {
+    .contact {
+      display: block;
     }
 
-    .projects p:not(.meta),
-    .projects .meta {
-      grid-column: 2 / -1;
+    .contact li + li {
+      margin-top: 4px;
     }
 
-    .columns {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 860px) {
-    .job,
-    .projects li,
-    .did,
-    .columns,
-    .pair {
+    .head {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .wide,
-    .work,
-    .projects p:not(.meta),
-    .projects .meta {
-      grid-column: auto;
-    }
-
-    .job > header {
-      position: static;
-    }
-
-    .section-title,
-    .last .section-title {
-      font-size: 30px;
-    }
-
-    .job {
-      gap: 18px;
-    }
-
-    .did {
-      gap: 18px;
-      margin-top: 22px;
+    .when,
+    .where {
+      text-align: left;
     }
 
     .stack {
-      margin-top: 22px;
-    }
-
-    .projects li {
-      gap: 6px;
-    }
-
-    .columns {
-      gap: 20px;
-    }
-
-    .last {
-      gap: 44px;
+      display: block;
+      margin-left: 0;
     }
   }
 
   @media print {
     .cv {
-      --gap: 18pt;
-      font-size: 9.5pt;
-      line-height: 1.36;
+      max-width: none;
+      font-size: 8.25pt;
+      line-height: 1.27;
     }
 
-    .button,
-    :global(.title-band),
-    :global(.title-desc) {
+    .button {
       display: none;
     }
 
-    .name {
-      display: block;
-      font-size: 24pt;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
+    .top {
+      padding-top: 0;
     }
 
-    .role {
-      font-size: 13pt;
-      font-weight: 500;
+    .cv .top .name {
+      font-size: 21pt;
     }
 
-    .section,
-    .last {
-      margin-top: 16pt;
-      padding-top: 10pt;
+    .contact {
+      display: flex;
+      gap: 0 12pt;
+      margin-top: 3pt;
+      font-size: inherit;
     }
 
-    .section > .section-title,
-    .last .section-title {
-      margin-bottom: 8pt;
-      font-size: 14pt;
+    section {
+      margin-top: 7pt;
     }
 
-    .job,
-    .projects li {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4pt var(--gap);
-    }
-
-    .job > header {
-      position: static;
-    }
-
-    .work,
-    .projects p:not(.meta),
-    .projects .meta {
-      grid-column: span 3;
-    }
-
-    .job + .job {
-      margin-top: 16pt;
-    }
-
-    .job h3 {
-      font-size: 13pt;
-    }
-
-    .lead {
-      font-size: 10.5pt;
-    }
-
-    .did,
-    .pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7pt var(--gap);
-      margin-top: 8pt;
-    }
-
-    .stack {
-      margin-top: 8pt;
-    }
-
-    .projects li + li {
-      margin-top: 8pt;
-    }
-
-    .projects h3 {
-      font-size: 10.5pt;
-    }
-
-    .projects .meta {
-      grid-column-start: 2;
-    }
-
-    .columns {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12pt var(--gap);
-    }
-
-    .wide {
-      grid-column: span 2;
-    }
-
-    .did li,
-    .projects li,
-    .columns > * {
-      break-inside: avoid;
-    }
-
-    .section-title {
+    h2 {
+      margin-bottom: 5pt;
+      padding-bottom: 2pt;
+      font-size: 12pt;
       break-after: avoid;
     }
 
+    h3 {
+      font-size: 9.2pt;
+    }
+
+    .head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      break-after: avoid;
+    }
+
+    .when,
+    .where {
+      text-align: right;
+    }
+
+    .stack {
+      display: inline;
+      margin-left: 5pt;
+      font-size: inherit;
+    }
+
+    article + article,
+    article + dl {
+      margin-top: 5pt;
+    }
+
+    .points {
+      margin-top: 2pt;
+    }
+
+    .points li + li,
+    dl div + div {
+      margin-top: 1pt;
+    }
+
+    .text {
+      margin-top: 1pt;
+    }
+
+    li,
+    .text {
+      break-inside: avoid;
+    }
+
     @page {
-      margin: 1.4cm 1.6cm;
+      margin: 1cm 1.3cm;
     }
   }
 </style>

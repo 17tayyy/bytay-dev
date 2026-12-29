@@ -311,7 +311,7 @@ main:focus {
   transition: opacity 0.25s;
 }
 
-:root[data-home="true"] .brand-name {
+:root[data-named="true"] .brand-name {
   opacity: 0;
 }
 

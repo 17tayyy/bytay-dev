@@ -41,10 +41,12 @@ const nav = [
 
 const pathname = Astro.url.pathname;
 const isHome = pathname === "/";
+// Pages whose title is the name, so the header leaves it out
+const isNamed = isHome || pathname === "/cv/";
 ---
 
 <!doctype html>
-<html lang="en" data-home={isHome} data-build={build}>
+<html lang="en" data-home={isHome} data-named={isNamed} data-build={build}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
