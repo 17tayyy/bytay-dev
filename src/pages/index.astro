@@ -33,7 +33,7 @@ const [latest] = await getPosts();
           <Cover id={latest.id} />
           <div>
             <h2 class="meta">Latest post</h2>
-            <p class="latest-title">{latest.data.title}</p>
+            <p class="latest-title" data-post-title>{latest.data.title}</p>
             <PostMeta post={latest} />
           </div>
         </a>

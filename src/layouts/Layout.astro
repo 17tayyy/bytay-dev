@@ -46,7 +46,7 @@ const isNamed = isHome || pathname === "/cv/";
 ---
 
 <!doctype html>
-<html lang="en" data-home={isHome} data-named={isNamed} data-build={build}>
+<html lang="en" data-home={isHome} data-named={isNamed} data-plain={type === "article" ? "" : undefined} data-build={build}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -61,7 +61,11 @@ const isNamed = isHome || pathname === "/cv/";
           root.dataset.js = "";
         }
         prepare(document.documentElement);
-        document.addEventListener("astro:before-swap", (e) => prepare(e.newDocument.documentElement));
+        document.addEventListener("astro:before-swap", (e) => {
+          prepare(e.newDocument.documentElement);
+          // Only for a post opened on its own: on the way to one, its title is in the air.
+          delete e.newDocument.documentElement.dataset.plain;
+        });
       })();
     </script>
 

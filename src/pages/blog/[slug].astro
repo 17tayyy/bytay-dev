@@ -48,7 +48,7 @@ const schema = [
   <article class="post">
     <header data-post-header>
       <PostMeta {post} topics="links" month="long" />
-      <h1>{title}</h1>
+      <h1 data-title data-post-title>{title}</h1>
       <p class="desc">{description}</p>
       <Cover id={post.id} label={coverAlt ?? title} />
     </header>
@@ -106,6 +106,17 @@ const schema = [
     font-size: 21px;
     line-height: 1.48;
     text-wrap: pretty;
+  }
+
+  /* Lets the title go by first */
+  h1[data-arriving] + .desc {
+    animation: arrive 0.24s 0.34s ease-out both;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
   }
 
   header :global(.cover) {

@@ -8,11 +8,20 @@ const isPost = (path: string) => /^\/blog\/[^/]+\/$/.test(path);
 // The parts of a list of posts that stay put from one topic to another
 const LIST_PARTS = ["title-desc", "topics", "first-line"];
 
-function nameShared(doc: Document, here: string, from: string, to: string) {
+let from = "";
+let to = "";
+let post = "";
+
+// Where the post that one of the pages is about shows up on the page at this path
+export function sharedPost(doc: Document, here: string): HTMLElement | null {
+  if (!post) return null;
+  return doc.querySelector(here === post ? "[data-post-header]" : `[data-post="${post}"]`);
+}
+
+function nameShared(doc: Document, here: string) {
   const covers = (scope: ParentNode) => scope.querySelector<HTMLElement>("[data-cover]");
-  const post = isPost(to) ? to : isPost(from) ? from : undefined;
   if (post) {
-    const scope = here === post ? doc.querySelector("[data-post-header]") : doc.querySelector(`[data-post="${post}"]`);
+    const scope = sharedPost(doc, here);
     const cover = scope && covers(scope);
     if (cover) cover.style.viewTransitionName = "post-cover";
   } else if (isList(from) && isList(to)) {
@@ -40,13 +49,16 @@ function markCurrent() {
 }
 
 export function startPageTransitions() {
-  let from = "";
-  let to = "";
+  let next = () => document;
 
   document.addEventListener("astro:before-preparation", (event) => {
     const trip = event as TransitionBeforePreparationEvent;
     from = trip.from.pathname;
     to = trip.to.pathname;
+    // Going back from one post to another, it is the one being left that has a place there.
+    post = [from, to].filter(isPost).at(trip.direction === "back" ? 0 : -1) ?? "";
+
+    next = () => trip.newDocument;
 
     // If the site was published again since this tab opened, load the page for real:
     // swapping it in would leave both versions of the scripts running.
@@ -59,10 +71,13 @@ export function startPageTransitions() {
       await new Promise(() => {});
     };
   });
-  document.addEventListener("astro:after-preparation", () => nameShared(document, from, from, to));
+  document.addEventListener("astro:after-preparation", () => {
+    // With no place on the next page, a cover fades with the rest instead of lingering over it.
+    if (!post || sharedPost(next(), to)) nameShared(document, from);
+  });
   document.addEventListener("astro:before-swap", (event) => {
     const swap = event as TransitionBeforeSwapEvent;
-    nameShared(swap.newDocument, to, from, to);
+    nameShared(swap.newDocument, to);
     swap.viewTransition.finished.finally(clearNames);
   });
   document.addEventListener("astro:after-swap", markCurrent);
