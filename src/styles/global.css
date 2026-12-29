@@ -267,11 +267,7 @@ main:focus {
   background: var(--bg);
 }
 
-:root[data-home="true"] .site-header {
-  background: none;
-}
-
-.brand {
+.site-brand {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -281,13 +277,13 @@ main:focus {
   letter-spacing: -0.02em;
 }
 
-.brand .mark {
+.site-brand .signature {
   display: block;
   width: auto;
   height: 38px;
 }
 
-.mark:not(.signed) path {
+.signature:not(.signed) path {
   animation: sign 1.2s cubic-bezier(0.5, 0.1, 0.3, 1) 0.15s backwards;
 }
 
@@ -302,16 +298,12 @@ main:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mark:not(.signed) path {
+  .signature:not(.signed) path {
     animation: none;
   }
 }
 
-.brand-name {
-  transition: opacity 0.25s;
-}
-
-:root[data-named="true"] .brand-name {
+:root[data-named="true"] .site-name {
   opacity: 0;
 }
 
@@ -391,7 +383,7 @@ main:focus {
 }
 
 @media (max-width: 860px) {
-  .brand-name {
+  .site-name {
     display: none;
   }
 
@@ -413,7 +405,7 @@ main:focus {
     gap: 8px;
   }
 
-  .brand .mark {
+  .site-brand .signature {
     height: 32px;
   }
 
@@ -552,6 +544,8 @@ main:focus {
 ::view-transition-old(header),
 ::view-transition-new(header) {
   animation-duration: 0.25s;
+  /* The group has no animation to take it from, and without it the old header comes back at the end */
+  animation-fill-mode: both;
 }
 
 ::view-transition-group(dots) {

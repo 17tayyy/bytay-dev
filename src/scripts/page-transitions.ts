@@ -5,6 +5,9 @@ import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from
 const isList = (path: string) => /^\/blog\/(tags\/[^/]+\/)?$/.test(path);
 const isPost = (path: string) => /^\/blog\/[^/]+\/$/.test(path);
 
+// The parts of a list of posts that stay put from one topic to another
+const LIST_PARTS = ["title-desc", "topics", "first-line"];
+
 function nameShared(doc: Document, here: string, from: string, to: string) {
   const covers = (scope: ParentNode) => scope.querySelector<HTMLElement>("[data-cover]");
   const post = isPost(to) ? to : isPost(from) ? from : undefined;
@@ -13,7 +16,7 @@ function nameShared(doc: Document, here: string, from: string, to: string) {
     const cover = scope && covers(scope);
     if (cover) cover.style.viewTransitionName = "post-cover";
   } else if (isList(from) && isList(to)) {
-    for (const part of ["title-desc", "topics"]) {
+    for (const part of LIST_PARTS) {
       const same = doc.querySelector<HTMLElement>(`.${part}`);
       if (same) same.style.viewTransitionName = part;
     }
@@ -25,7 +28,7 @@ function nameShared(doc: Document, here: string, from: string, to: string) {
 }
 
 function clearNames() {
-  for (const el of document.querySelectorAll<HTMLElement>("[data-cover], .title-desc, .topics"))
+  for (const el of document.querySelectorAll<HTMLElement>(["[data-cover]", ...LIST_PARTS.map((part) => `.${part}`)].join()))
     el.style.viewTransitionName = "";
 }
 

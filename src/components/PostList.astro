@@ -9,11 +9,22 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
+<div class="first-line dotted" aria-hidden="true"></div>
 <ul class="posts">
   {posts.map((post, i) => <PostRow {post} featured={i === 0} />)}
 </ul>
 
 <style>
+  /* The first row's line, on its own so it can stay put from one topic to another */
+  .first-line {
+    height: 3px;
+    margin-bottom: -3px;
+  }
+
+  .posts > :global(li:first-child) {
+    background: none;
+  }
+
   .posts > :global(li) {
     transition: opacity 0.25s;
   }

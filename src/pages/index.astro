@@ -55,7 +55,7 @@ const [latest] = await getPosts();
     --below: 178px;
     --size: min(
       calc((100vw - 2 * var(--px)) / (var(--text) + var(--cover) + 2.2)),
-      calc((100vh - var(--header-height) - var(--band-height) - var(--below)) / var(--tall)),
+      max(calc((100vh - var(--header-height) - var(--band-height) - var(--below)) / var(--tall)), 20px),
       60px
     );
     display: grid;
