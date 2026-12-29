@@ -5,5 +5,5 @@ const covers = import.meta.glob<string>("/src/assets/blog/*/cover.svg", {
 });
 
 export function coverSvg(postId: string): string | undefined {
-  return covers[`/src/assets/blog/${postId}/cover.svg`];
+  return covers[`/src/assets/blog/${postId}/cover.svg`]?.replace("<svg", '<svg preserveAspectRatio="xMidYMid slice"');
 }
