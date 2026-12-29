@@ -1,19 +1,13 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import Arrow from "../components/Arrow.astro";
-import { coverSvg } from "../utils/covers";
-import { readingTime } from "../utils/reading";
+import Cover from "../components/Cover.astro";
+import PageTitle from "../components/PageTitle.astro";
+import PostMeta from "../components/PostMeta.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import { getPosts, postHref } from "../utils/posts";
 import { personSchema } from "../utils/schema";
 
-const allPosts = await getCollection("blog", ({ data }) =>
-  import.meta.env.PROD ? !data.draft : true,
-);
-
-const [latest] = allPosts.sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
-const cover = latest && coverSvg(latest.id);
+const [latest] = await getPosts();
 ---
 
 <Layout
@@ -22,289 +16,182 @@ const cover = latest && coverSvg(latest.id);
   schema={personSchema()}
 >
   <div class="home">
-    <section class="hero">
-      <h1 class="hero-name">Oscar Fernandez</h1>
-      <div class="intro">
-        <p>
-          Hi! I'm Oscar, an AI engineer from Mataró, Barcelona. I'm co-founder and CTO at <a
-            href="https://www.intake.es"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-link">Intake</a
-          >, a startup inside <a
-            href="https://lanzadera.es"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-link">Lanzadera</a
-          >, where I build our AI agent and everything around it, mostly in Python. I also build open-source tools for coding agents, and I still do security research on the side.
-        </p>
-        <p>This is where I write about it.</p>
-      </div>
-
-      <div class="socials">
-        <span class="socials-label">Find me on</span>
-        <div class="socials-links">
-          <a
-            href="https://github.com/17tayyy"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="social-link"
-            aria-label="GitHub"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path
-                d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
-              ></path>
-            </svg>
-          </a>
-          <a
-            href="https://x.com/17tayyy"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="social-link"
-            aria-label="X (Twitter)"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path
-                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
-              ></path>
-            </svg>
-          </a>
-          <a
-            href="https://www.linkedin.com/in/oscar-fernandez-45891229b/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="social-link"
-            aria-label="LinkedIn"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path
-                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-              ></path>
-            </svg>
-          </a>
-          <a
-            href="https://17tay.substack.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="social-link"
-            aria-label="Substack"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path
-                d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"
-              ></path>
-            </svg>
-          </a>
-        </div>
-      </div>
-    </section>
-
+    <PageTitle words={["Oscar", "Fernandez"]} fill />
+    <p class="intro">
+      Hi! I'm Oscar, an AI engineer from Mataró, Barcelona. I'm <span class="whole">co-founder</span> and CTO at <a
+        class="link"
+        href="https://www.intake.es"
+        target="_blank"
+        rel="noopener noreferrer">Intake</a
+      >, a startup inside <a class="link" href="https://lanzadera.es" target="_blank" rel="noopener noreferrer">Lanzadera</a>,
+      where I build our AI agent and everything around it, mostly in Python. I also build open-source tools for coding
+      agents, and I still do security research on the side. This is where I write about it.
+    </p>
     {
       latest && (
-        <section class="latest">
-          <div class="latest-head">
-            <h2 class="label">Latest post</h2>
-            <a href="/blog/" class="more-link">
-              All posts <Arrow />
-            </a>
+        <a class="latest" href={postHref(latest)} data-post={postHref(latest)}>
+          <Cover id={latest.id} />
+          <div>
+            <h2 class="meta">Latest post</h2>
+            <p class="latest-title">{latest.data.title}</p>
+            <PostMeta post={latest} />
           </div>
-          <a href={`/blog/${latest.id}/`} class="latest-post">
-            {cover && <div class="cover ill" aria-hidden="true" set:html={cover} />}
-            <div class="latest-text">
-              <h3 class="latest-title">{latest.data.title}</h3>
-              <p class="latest-desc">{latest.data.description}</p>
-              <span class="meta">
-                <time datetime={latest.data.date.toISOString()}>
-                  {latest.data.date.toLocaleDateString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </time>{" "}
-                · {readingTime(latest.body)}
-              </span>
-            </div>
-          </a>
-        </section>
+        </a>
       )
     }
+    <SocialLinks />
   </div>
 </Layout>
 
 <style>
+  /* The cover is as tall as the intro, so the two start and end on the same lines. Measured
+     in the intro's own font size, the text always breaks into the same number of lines. */
   .home {
-    padding-top: 1.5rem;
-    max-width: 580px;
+    --lines: 6;
+    --text: 23.6;
+    --cover: 13.9;
+    --leading: 1.3;
+    --tall: calc(var(--lines) * var(--leading) - 0.6);
+    --below: 178px;
+    --size: min(
+      calc((100vw - 2 * var(--px)) / (var(--text) + var(--cover) + 2.2)),
+      max(calc((100vh - var(--header-height) - var(--band-height) - var(--below)) / var(--tall)), 20px),
+      60px
+    );
+    display: grid;
+    grid-template: 1fr auto auto / calc(var(--text) * var(--size)) minmax(0, calc(var(--cover) * var(--size)));
+    justify-content: space-between;
+    min-height: calc(100vh - var(--header-height));
+    min-height: calc(100dvh - var(--header-height));
+    padding-bottom: 32px;
   }
 
-  .hero-name {
-    font-size: 2.75rem;
-    font-weight: 500;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
-    margin-bottom: 1.75rem;
-  }
-
-  @media (min-width: 640px) {
-    .hero-name {
-      font-size: 3.5rem;
+  @media (max-aspect-ratio: 9/5) {
+    .home {
+      --lines: 7;
+      --text: 20;
+      --cover: 16.4;
     }
   }
 
-  .intro p {
-    font-size: 1.05rem;
-    color: var(--text-2);
-    line-height: 1.75;
-    margin-bottom: 0.9rem;
+  @media (min-aspect-ratio: 17/8) {
+    .home {
+      --lines: 5;
+      --text: 28.6;
+      --cover: 11.5;
+    }
   }
 
-  .intro p:last-child {
-    margin-bottom: 0;
+  .home > :global(.title-band) {
+    grid-column: 1 / -1;
   }
 
-  .inline-link {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 2px;
-    transition: color 0.2s ease;
+  .intro {
+    font-size: var(--size);
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    line-height: var(--leading);
+    text-wrap: pretty;
   }
 
-  .inline-link:hover {
-    color: var(--accent);
-  }
-
-  .socials {
-    display: flex;
-    align-items: center;
-    gap: 1.1rem;
-    margin-top: 2rem;
-    flex-wrap: wrap;
-  }
-
-  .socials-label {
-    font-size: 0.9rem;
-    color: var(--text-2);
-  }
-
-  .socials-links {
-    display: flex;
-    gap: 1.15rem;
-  }
-
-  .social-link {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-2);
-    transition: color 0.2s ease;
-  }
-
-  .social-link svg {
-    width: 20px;
-    height: 20px;
-    display: block;
-  }
-
-  .social-link::after {
+  /* Trims the box to the letters: from the top of the capitals to the last baseline */
+  .intro::before,
+  .intro::after {
     content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -6px;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 0.3s ease;
+    display: table;
   }
 
-  .social-link:hover {
-    color: var(--accent);
+  .intro::before {
+    margin-bottom: calc((0.706em - var(--leading) * 1em) / 2);
   }
 
-  .social-link:hover::after {
-    transform: scaleX(1);
+  .intro::after {
+    margin-top: calc((0.7em - var(--leading) * 1em) / 2);
+  }
+
+  .whole {
+    white-space: nowrap;
+  }
+
+  .home > :global(.social) {
+    grid-area: 3 / 1;
+    align-self: last baseline;
   }
 
   .latest {
-    margin-top: 3.5rem;
-  }
-
-  .latest-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 1.25rem;
-  }
-
-  .more-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.9333rem;
-    color: var(--text-2);
-    transition: color 0.15s;
-  }
-
-  .more-link:hover {
-    color: var(--accent);
-  }
-
-  .latest-post {
+    grid-area: 2 / 2 / 4 / 3;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
-    align-items: start;
+    grid-template-rows: subgrid;
   }
 
-  @media (max-width: 559px) {
-    .latest-post {
-      grid-template-columns: 1fr;
-      gap: 1rem;
+  .latest > div:last-child {
+    align-self: last baseline;
+  }
+
+  @media (min-width: 861px) {
+    .latest :global(.cover) {
+      position: relative;
+      aspect-ratio: auto;
+    }
+
+    .latest :global(.cover svg) {
+      position: absolute;
+      height: 100%;
     }
   }
 
-  .latest-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-  }
-
-  .cover {
-    aspect-ratio: 1200 / 630;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--surface-2);
-    transition: border-color 0.15s;
+  .latest h2 {
+    margin-top: 14px;
+    font-weight: 400;
   }
 
   .latest-title {
-    font-size: 1.1333rem;
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    line-height: 1.35;
-    transition: color 0.15s;
+    margin: 2px 0 4px;
+    font-size: clamp(20px, 1.6vw, 26px);
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    line-height: 1.22;
+    text-wrap: balance;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.2s;
   }
 
-  .latest-desc {
-    font-size: 0.9333rem;
-    line-height: 1.6;
-    color: var(--text-2);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .latest:hover .latest-title {
+    text-decoration-color: currentColor;
   }
 
-  .latest-post:hover .latest-title {
-    color: var(--accent);
-  }
+  @media (max-width: 860px) {
+    .home {
+      --size: clamp(20px, 5.4vw, 26px);
+      --leading: 1.28;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 22px;
+    }
 
-  .latest-post:hover .cover {
-    border-color: var(--border-2);
+    .intro {
+      margin: 6px 0 34px;
+    }
+
+    .latest {
+      display: block;
+      margin: auto 0 22px;
+      font-size: 16px;
+    }
+
+    .home > :global(.social) {
+      align-self: auto;
+    }
+
+    .latest h2 {
+      margin-top: 12px;
+    }
+
+    .latest-title {
+      font-size: 22px;
+    }
   }
 </style>

@@ -2,14 +2,16 @@
 import "../styles/global.css";
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
+import Mark from "../components/Mark.astro";
 import SEO from "../components/SEO.astro";
+import SocialLinks from "../components/SocialLinks.astro";
+import { build } from "../utils/build";
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
   type?: "website" | "article";
-  wide?: boolean;
   schema?: object | object[];
 }
 
@@ -18,7 +20,6 @@ const {
   description = "Co-founder and CTO at Intake. Software engineer working on AI and hobbyist security researcher based in Mataró, Barcelona.",
   image,
   type = "website",
-  wide = false,
   schema,
 } = Astro.props;
 
@@ -39,10 +40,13 @@ const nav = [
 ];
 
 const pathname = Astro.url.pathname;
+const isHome = pathname === "/";
+// Pages whose title is the name, so the header leaves it out
+const isNamed = isHome || pathname === "/cv/";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-home={isHome} data-named={isNamed} data-build={build}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -50,17 +54,14 @@ const pathname = Astro.url.pathname;
 
     <script is:inline>
       (function () {
-        function getTheme() {
+        function prepare(root) {
           const stored = localStorage.getItem("theme");
-          const prefersLight = window.matchMedia(
-            "(prefers-color-scheme: light)",
-          ).matches;
-          return stored ?? (prefersLight ? "light" : "dark");
+          const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+          root.dataset.theme = stored ?? (prefersLight ? "light" : "dark");
+          root.dataset.js = "";
         }
-        document.documentElement.dataset.theme = getTheme();
-        document.addEventListener("astro:before-swap", (e) => {
-          e.newDocument.documentElement.dataset.theme = getTheme();
-        });
+        prepare(document.documentElement);
+        document.addEventListener("astro:before-swap", (e) => prepare(e.newDocument.documentElement));
       })();
     </script>
 
@@ -68,6 +69,10 @@ const pathname = Astro.url.pathname;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <!-- The site has a dark theme of its own, so Dark Reader leaves it alone -->
+    <meta name="darkreader-lock" />
 
     <link
       rel="alternate"
@@ -77,11 +82,8 @@ const pathname = Astro.url.pathname;
     />
 
     <!-- Fonts (self-hosted, configured in astro.config.mjs) -->
-    <Font
-      cssVariable="--font-inter"
-      preload={[{ weight: 400 }, { weight: 500 }, { weight: 600 }]}
-    />
-    <Font cssVariable="--font-jetbrains-mono" />
+    <Font cssVariable="--font-figtree" preload />
+    <Font cssVariable="--font-geist-mono" />
 
     <SEO
       {title}
@@ -92,172 +94,64 @@ const pathname = Astro.url.pathname;
       {schema}
     />
 
-    <ClientRouter />
+    <ClientRouter fallback="swap" />
   </head>
 
   <body>
-    <header class="site-header">
-      <div class:list={["container", { wide }]}>
-        <div class="header-inner">
-          <a href="/" class="site-logo" aria-label="Home">tay<span class="site-logo-dot">.</span></a>
-          <nav class="site-nav" aria-label="Main navigation">
-            {
-              nav.map((item) => {
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
-                return (
-                  <a
-                    href={item.href}
-                    class="nav-link"
-                    data-active={isActive ? "true" : "false"}
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })
-            }
-            <button
-              class="theme-toggle"
-              type="button"
-              aria-label="Toggle theme"
-              title="Toggle theme"
-            >
-              <svg
-                class="theme-icon-sun"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="4"></circle>
-                <path
-                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-                ></path>
-              </svg>
-              <svg
-                class="theme-icon-moon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-              </svg>
-            </button>
-          </nav>
-        </div>
+    <a class="skip" href="#main">Skip to content</a>
+    <canvas class="dots" data-dots aria-hidden="true" transition:persist="dots"></canvas>
+
+    <header class="site-header" transition:persist="header">
+      <a href="/" class="site-brand" aria-label="Oscar Fernandez, home">
+        <Mark />
+        <span class="site-name" aria-hidden="true">Oscar Fernandez</span>
+      </a>
+      <div class="site-menu">
+        <nav class="site-nav" aria-label="Main navigation">
+          {
+            nav.map(({ label, href }) => (
+              <a {href} class="nav-link" aria-current={pathname.startsWith(href) ? "page" : undefined}>
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+            ></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
       </div>
+      <span class="read-line" aria-hidden="true"></span>
     </header>
 
-    <main class="site-main">
-      <div class:list={["container", { wide }]}>
-        <slot />
-      </div>
+    <main id="main" class="site-main" tabindex="-1">
+      <slot />
     </main>
 
+    {
+      !isHome && (
+        <footer class="site-footer">
+          <span class="meta">© {new Date().getFullYear()} Oscar Fernandez</span>
+          <SocialLinks>
+            <li>
+              <a class="link" href="/rss.xml">
+                RSS
+              </a>
+            </li>
+          </SocialLinks>
+        </footer>
+      )
+    }
+
     <script>
-      function setupThemeToggle() {
-        const btn = document.querySelector<HTMLButtonElement>(".theme-toggle");
-        if (!btn || btn.dataset.bound === "true") return;
-        btn.dataset.bound = "true";
-
-        btn.addEventListener("click", async (event) => {
-          const current = document.documentElement.dataset.theme ?? "dark";
-          const next = current === "dark" ? "light" : "dark";
-
-          const apply = () => {
-            document.documentElement.dataset.theme = next;
-            localStorage.setItem("theme", next);
-          };
-
-          const supportsViewTransitions =
-            typeof (document as any).startViewTransition === "function";
-          const reducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-          ).matches;
-
-          if (!supportsViewTransitions || reducedMotion) {
-            apply();
-            return;
-          }
-
-          const x = event.clientX;
-          const y = event.clientY;
-          const endRadius = Math.hypot(
-            Math.max(x, window.innerWidth - x),
-            Math.max(y, window.innerHeight - y),
-          );
-
-          document.documentElement.classList.add("theme-transitioning");
-          const transition = (document as any).startViewTransition(apply);
-          transition.finished.finally(() => {
-            document.documentElement.classList.remove("theme-transitioning");
-          });
-
-          try {
-            await transition.ready;
-            const clipPath = [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`,
-            ];
-            const reverse = next === "dark";
-            const animation = document.documentElement.animate(
-              {
-                clipPath: reverse ? [...clipPath].reverse() : clipPath,
-              },
-              {
-                duration: 500,
-                easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-                fill: "forwards",
-                pseudoElement: reverse
-                  ? "::view-transition-old(root)"
-                  : "::view-transition-new(root)",
-              },
-            );
-            // fill: "forwards" holds the final clip until the transition ends, but the
-            // animation outlives it and would clip the next transition's snapshots
-            transition.finished.finally(() => animation.cancel());
-          } catch {}
-        });
-      }
-
-      setupThemeToggle();
-      document.addEventListener("astro:after-swap", setupThemeToggle);
+      import "../scripts/site";
     </script>
-
-    <footer class="site-footer">
-      <div class:list={["container", { wide }]}>
-        <div class="footer-inner">
-          <span class="footer-copy">© {new Date().getFullYear()} Oscar Fernandez</span>
-          <nav class="footer-links" aria-label="Social links">
-            <a
-              href="https://github.com/17tayyy"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://www.linkedin.com/in/oscar-fernandez-45891229b/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn
-            </a>
-            <a href="mailto:oscarfdst@proton.me">Email</a>
-            <a href="/rss.xml">RSS</a>
-          </nav>
-        </div>
-      </div>
-    </footer>
   </body>
 </html>

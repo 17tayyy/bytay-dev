@@ -1,20 +1,12 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import PostCards from "../../components/PostCards.astro";
+import PageTitle from "../../components/PageTitle.astro";
+import PostList from "../../components/PostList.astro";
 import TopicTabs from "../../components/TopicTabs.astro";
-import { getAllTags } from "../../utils/tags";
+import { getPosts } from "../../utils/posts";
 import { breadcrumbSchema } from "../../utils/schema";
 
-const allPosts = await getCollection("blog", ({ data }) =>
-  import.meta.env.PROD ? !data.draft : true,
-);
-
-const posts = allPosts.sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
-
-const tags = getAllTags(posts);
+const posts = await getPosts();
 
 const schema = breadcrumbSchema([
   { name: "Home", url: "https://bytay.dev/" },
@@ -26,35 +18,16 @@ const schema = breadcrumbSchema([
   title="Blog | Oscar Fernandez"
   description="Technical notes on backend systems, security research, Rust, and whatever I'm building at the time."
   {schema}
-  wide
 >
-  <div class="page-header">
-    <h1 class="page-title">Blog</h1>
-    <p class="page-desc">Technical notes. Irregularly updated.</p>
-  </div>
-
+  <PageTitle words={["Blog"]} description="Technical notes. Irregularly updated." />
   {
     posts.length === 0 ? (
-      <p class="empty-text">
-        No posts yet. I have drafts. They're just in indefinite review.
-      </p>
+      <p>No posts yet. I have drafts. They're just in indefinite review.</p>
     ) : (
       <>
-        <TopicTabs topics={tags} total={posts.length} />
-        <PostCards posts={posts} />
+        <TopicTabs {posts} />
+        <PostList {posts} />
       </>
     )
   }
 </Layout>
-
-<style>
-  .page-desc {
-    margin-bottom: 2rem;
-  }
-
-  .empty-text {
-    font-size: 0.88rem;
-    color: var(--text-2);
-    font-style: italic;
-  }
-</style>

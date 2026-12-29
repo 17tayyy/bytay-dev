@@ -1,0 +1,68 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  sections: MarkdownHeading[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="contents" aria-label="On this page" data-contents>
+  <ul>
+    {
+      sections.map(({ slug, text }) => (
+        <li>
+          <a href={`#${slug}`}>{text.replace(/#$/, "")}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .contents {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    align-self: start;
+    max-height: calc(100vh - var(--header-height) - 48px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    font-size: 15px;
+    line-height: 1.35;
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+  }
+
+  /* A wide figure is passing underneath */
+  .contents[data-covered] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .contents a {
+    display: block;
+    padding: 6px 0;
+    color: var(--mut);
+    text-wrap: pretty;
+    transition: color 0.2s;
+  }
+
+  .contents a:hover,
+  .contents a[aria-current] {
+    color: var(--ink);
+  }
+
+  @media (max-width: 1139px) {
+    .contents {
+      display: none;
+    }
+  }
+
+  @media print {
+    .contents {
+      display: none;
+    }
+  }
+</style>

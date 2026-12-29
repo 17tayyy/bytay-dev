@@ -13,10 +13,26 @@ const { light, dark, alt, width, height } = Astro.props;
 ---
 
 <span class="shot">
-  <a class="shot-light" href={light} target="_blank" rel="noopener">
+  <a class="theme-light" href={light} target="_blank" rel="noopener">
     <img src={light} {alt} {width} {height} loading="lazy" decoding="async" />
   </a>
-  <a class="shot-dark" href={dark} target="_blank" rel="noopener">
+  <a class="theme-dark" href={dark} target="_blank" rel="noopener">
     <img src={dark} {alt} {width} {height} loading="lazy" decoding="async" />
   </a>
 </span>
+
+<style>
+  .shot {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
+  .shot a {
+    display: block;
+  }
+
+  .shot img {
+    width: 100%;
+  }
+</style>

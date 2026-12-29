@@ -1,280 +1,152 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import PostItem from "../../components/PostItem.astro";
-import Arrow from "../../components/Arrow.astro";
-import { readingTime } from "../../utils/reading";
-import { coverSvg } from "../../utils/covers";
-import { getRelatedPosts, tagSlug } from "../../utils/tags";
+import Contents from "../../components/post/Contents.astro";
+import Cover from "../../components/Cover.astro";
+import PostMeta from "../../components/PostMeta.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getPosts, postHref } from "../../utils/posts";
+import { getRelatedPosts } from "../../utils/tags";
 import { articleSchema, breadcrumbSchema } from "../../utils/schema";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog", ({ data }) =>
-    import.meta.env.PROD ? !data.draft : true,
-  );
+  const posts = await getPosts();
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post, allPosts: posts },
+    props: { post, posts },
   }));
 }
 
-const { post, allPosts } = Astro.props;
-const { Content } = await render(post);
+const { post, posts } = Astro.props;
+const { title, description, date, updated, tags, coverAlt } = post.data;
+const { Content, headings } = await render(post);
+const sections = headings.filter(({ depth }) => depth === 2);
+const related = getRelatedPosts(post, posts, 2);
 
 const ogImage = post.data.image ?? `/og/blog/${post.id}.png`;
-const cover = coverSvg(post.id);
-const reading = readingTime(post.body);
-const related = getRelatedPosts(post, allPosts, 2);
-
-const postUrl = `https://bytay.dev/blog/${post.id}/`;
-const ogImageAbsolute = ogImage.startsWith("http")
-  ? ogImage
-  : `https://bytay.dev${ogImage}`;
+const url = `https://bytay.dev${postHref(post)}`;
 
 const schema = [
   articleSchema({
-    title: post.data.title,
-    description: post.data.description,
-    datePublished: post.data.date,
-    dateModified: post.data.updated,
-    url: postUrl,
-    image: ogImageAbsolute,
-    tags: post.data.tags,
+    title,
+    description,
+    datePublished: date,
+    dateModified: updated,
+    url,
+    image: ogImage.startsWith("http") ? ogImage : `https://bytay.dev${ogImage}`,
+    tags,
   }),
   breadcrumbSchema([
     { name: "Home", url: "https://bytay.dev/" },
     { name: "Blog", url: "https://bytay.dev/blog/" },
-    { name: post.data.title, url: postUrl },
+    { name: title, url },
   ]),
 ];
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-GB", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
 ---
 
-<Layout
-  title={`${post.data.title} | Oscar Fernandez`}
-  description={post.data.description}
-  type="article"
-  image={ogImage}
-  {schema}
->
-  <div class="post-header">
-    <a href="/blog/" class="back-link"><Arrow dir="left" /> Blog</a>
-    <p class="meta post-meta">
-      <time datetime={post.data.date.toISOString()}>
-        {formatDate(post.data.date)}
-      </time>
-      {
-        post.data.updated && (
-          <span>
-            {" · "}Updated{" "}
-            <time datetime={post.data.updated.toISOString()}>
-              {formatDate(post.data.updated)}
-            </time>
-          </span>
-        )
-      }
-      {" · "}{reading}
-      {
-        post.data.tags.length > 0 && (
-          <span>
-            {" · in "}
-            {post.data.tags.map((tag, i) => (
-              <>
-                {i > 0 && ", "}
-                <a href={`/blog/tags/${tagSlug(tag)}/`} class="post-topic">
-                  {tag}
-                </a>
-              </>
-            ))}
-          </span>
-        )
-      }
-    </p>
-    <h1 class="post-title">{post.data.title}</h1>
-    <p class="post-description">{post.data.description}</p>
-  </div>
-
-  {
-    cover && (
-      <div
-        class="post-cover ill"
-        role="img"
-        aria-label={post.data.coverAlt ?? post.data.title}
-        set:html={cover}
-      />
-    )
-  }
-
-  <hr class="divider" />
-
-  <article class="prose">
-    <Content />
+<Layout title={`${title} | Oscar Fernandez`} {description} type="article" image={ogImage} {schema}>
+  <article class="post">
+    <header data-post-header>
+      <PostMeta {post} topics="links" month="long" />
+      <h1>{title}</h1>
+      <p class="desc">{description}</p>
+      <Cover id={post.id} label={coverAlt ?? title} />
+    </header>
+    <div class="columns">
+      <div class="prose">
+        <Content />
+      </div>
+      {sections.length > 2 && <Contents {sections} />}
+    </div>
   </article>
 
   {
     related.length > 0 && (
       <section class="related">
-        <h2 class="label related-heading">Related</h2>
-        <div class="related-list">
-          {related.map((p) => (
-            <PostItem post={p} />
+        <h2 class="section-title">Related</h2>
+        <ul>
+          {related.map((other) => (
+            <PostRow post={other} heading="h3" />
           ))}
-        </div>
+        </ul>
       </section>
     )
   }
 </Layout>
 
 <script>
-  const COPY_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
-  const CHECK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+  import { startPost } from "../../scripts/post";
 
-  function setupCopyButtons() {
-    document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
-      if (pre.parentElement?.classList.contains("code-block")) return;
-      const btn = document.createElement("button");
-      btn.className = "copy-btn";
-      btn.type = "button";
-      btn.innerHTML = COPY_ICON;
-      btn.setAttribute("aria-label", "Copy code");
-      btn.addEventListener("click", async () => {
-        const code = pre.querySelector("code")?.innerText ?? pre.innerText;
-        try {
-          await navigator.clipboard.writeText(code);
-        } catch {}
-        btn.innerHTML = CHECK_ICON;
-        btn.classList.add("is-copied");
-        setTimeout(() => {
-          btn.innerHTML = COPY_ICON;
-          btn.classList.remove("is-copied");
-        }, 1500);
-      });
-      // Wrap the <pre> so the button stays put when the code scrolls horizontally
-      const wrapper = document.createElement("div");
-      wrapper.className = "code-block";
-      pre.replaceWith(wrapper);
-      wrapper.append(pre, btn);
-    });
-  }
-
-  function setupHeadingAnchors() {
-    document
-      .querySelectorAll<HTMLAnchorElement>(".prose .heading-anchor")
-      .forEach((anchor) => {
-        if (anchor.dataset.bound === "true") return;
-        anchor.dataset.bound = "true";
-        const original = anchor.textContent ?? "#";
-        anchor.addEventListener("click", async (e) => {
-          e.preventDefault();
-          const hash = anchor.getAttribute("href") ?? "";
-          const url = `${window.location.origin}${window.location.pathname}${hash}`;
-          try {
-            await navigator.clipboard.writeText(url);
-          } catch {}
-          history.replaceState(null, "", hash);
-          const id = hash.slice(1);
-          document
-            .getElementById(id)
-            ?.scrollIntoView({ behavior: "smooth", block: "start" });
-          anchor.textContent = "✓";
-          anchor.classList.add("is-copied");
-          setTimeout(() => {
-            anchor.textContent = original;
-            anchor.classList.remove("is-copied");
-          }, 1200);
-        });
-      });
-  }
-
-  function init() {
-    setupCopyButtons();
-    setupHeadingAnchors();
-  }
-
-  init();
-  document.addEventListener("astro:after-swap", init);
+  document.addEventListener("astro:page-load", startPost);
 </script>
 
 <style>
-  .post-header {
-    max-width: 660px;
+  .post,
+  .related {
+    max-width: var(--post-width);
+    margin: 0 auto;
   }
 
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.9333rem;
-    color: var(--text-2);
-    margin-bottom: 1.75rem;
-    transition: color 0.15s;
+  .post {
+    padding-top: clamp(28px, 6vh, 64px);
   }
 
-  .back-link:hover {
-    color: var(--accent);
+  h1 {
+    margin-top: 18px;
+    font-size: clamp(38px, 4.9vw, 76px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-wrap: balance;
   }
 
-  .post-meta {
-    margin-bottom: 0.85rem;
+  .desc {
+    max-width: 34em;
+    margin-top: 24px;
+    font-size: 21px;
+    line-height: 1.48;
+    text-wrap: pretty;
   }
 
-  .post-topic {
-    color: var(--text-2);
-    text-decoration: underline;
-    text-decoration-color: var(--border-2);
-    text-underline-offset: 3px;
-    transition:
-      color 0.15s,
-      text-decoration-color 0.15s;
+  header :global(.cover) {
+    margin-top: clamp(32px, 4vw, 52px);
   }
 
-  .post-topic:hover {
-    color: var(--accent);
-    text-decoration-color: var(--accent);
-  }
-
-  .post-title {
-    font-size: 1.65rem;
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    line-height: 1.25;
-    margin-bottom: 0.6rem;
-  }
-
-  @media (min-width: 640px) {
-    .post-title {
-      font-size: 2rem;
-    }
-  }
-
-  .post-description {
-    font-size: 1rem;
-    color: var(--text-2);
-    line-height: 1.7;
-  }
-
-  .prose {
-    max-width: 660px;
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, var(--text-width)) minmax(0, 250px);
+    justify-content: space-between;
+    margin-top: clamp(40px, 5vw, 68px);
   }
 
   .related {
-    max-width: 660px;
-    margin-top: 4rem;
+    margin-top: clamp(72px, 8vw, 120px);
   }
 
-  .related-heading {
-    margin-bottom: 1.25rem;
+  .related .section-title {
+    padding-bottom: 26px;
   }
 
-  .related-list {
-    display: flex;
-    flex-direction: column;
+  @media (max-width: 1139px) {
+    .columns {
+      grid-template-columns: minmax(0, var(--text-width));
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 860px) {
+    h1 {
+      font-size: clamp(34px, 9.4vw, 60px);
+      line-height: 1.02;
+    }
+
+    .desc {
+      margin-top: 18px;
+      font-size: 18.5px;
+    }
+
+    header :global(.cover) {
+      margin-inline: calc(-1 * var(--px));
+    }
   }
 </style>

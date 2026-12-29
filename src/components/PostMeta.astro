@@ -1,0 +1,56 @@
+---
+import { readingTime } from "../utils/reading";
+import { tagSlug } from "../utils/tags";
+import { formatDate, type Post } from "../utils/posts";
+
+interface Props {
+  post: Post;
+  topics?: boolean | "links";
+  month?: "short" | "long";
+}
+
+const { post, topics = false, month = "short" } = Astro.props;
+const { date, updated, tags } = post.data;
+---
+
+<p class="meta post-meta">
+  <time datetime={date.toISOString()}>{formatDate(date, month)}</time>
+  {
+    updated && (
+      <span>
+        Updated <time datetime={updated.toISOString()}>{formatDate(updated, month)}</time>
+      </span>
+    )
+  }
+  <span>{readingTime(post.body)}</span>
+  {topics === true && tags.length > 0 && <span>{tags.join(", ")}</span>}
+  {
+    topics === "links" && tags.length > 0 && (
+      <span class="topics">
+        {tags.map((tag) => (
+          <a class="link" href={`/blog/tags/${tagSlug(tag)}/`}>
+            {tag}
+          </a>
+        ))}
+      </span>
+    )
+  }
+</p>
+
+<style>
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+  }
+
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+
+  .topics a:hover {
+    color: var(--ink);
+  }
+</style>

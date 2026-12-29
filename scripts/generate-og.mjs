@@ -14,18 +14,8 @@ import matter from "gray-matter";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
 
-const interRegular = readFileSync(
-  resolve(
-    root,
-    "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff",
-  ),
-);
-const interMedium = readFileSync(
-  resolve(
-    root,
-    "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff",
-  ),
-);
+const figtree = (weight) =>
+  readFileSync(resolve(root, `node_modules/@fontsource/figtree/files/figtree-latin-${weight}-normal.woff`));
 
 function h(type, props, ...children) {
   return {
@@ -49,9 +39,17 @@ function h(type, props, ...children) {
 const WIDTH = 1200;
 const HEIGHT = 630;
 
+// The dark theme's colors
+const BG = "#000000";
+const INK = "#ffffff";
+const MUT = "#969696";
+const SOFT = "#131313";
+const LINE = "#2e2e2e";
+const ORANGE = "#f97316";
+
 const FONTS = [
-  { name: "Inter", data: interRegular, weight: 400, style: "normal" },
-  { name: "Inter", data: interMedium, weight: 500, style: "normal" },
+  { name: "Figtree", data: figtree(400), weight: 400, style: "normal" },
+  { name: "Figtree", data: figtree(700), weight: 700, style: "normal" },
 ];
 
 async function renderPng(element) {
@@ -74,43 +72,41 @@ function buildSiteOg() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        backgroundColor: "#0a0a0a",
-        padding: "80px 90px",
-        fontFamily: "Inter",
+        backgroundColor: BG,
+        padding: "0 60px 54px",
+        fontFamily: "Figtree",
       },
     },
     h(
       "div",
-      { style: { display: "flex", flexDirection: "column" } },
-      h(
-        "div",
-        {
-          style: {
-            fontSize: 108,
-            fontWeight: 500,
-            color: "#e6e6e6",
-            letterSpacing: "-6px",
-            lineHeight: 1,
-            marginBottom: 28,
-          },
+      {
+        style: {
+          display: "flex",
+          flexGrow: 1,
+          alignItems: "center",
+          color: INK,
+          fontSize: 143,
+          fontWeight: 700,
+          letterSpacing: "-2.1px",
+          whiteSpace: "nowrap",
         },
-        "Oscar Fernandez",
-      ),
-      h(
-        "div",
-        {
-          style: {
-            fontSize: 30,
-            fontWeight: 400,
-            color: "#6b6b6b",
-            letterSpacing: "-0.5px",
-            lineHeight: 1.4,
-          },
-        },
-        "Co-founder & CTO at Intake",
-      ),
+      },
+      "Oscar Fernandez",
     ),
-    buildFooter(),
+    h(
+      "div",
+      {
+        style: {
+          display: "flex",
+          justifyContent: "space-between",
+          color: MUT,
+          fontSize: 32,
+          letterSpacing: "-0.4px",
+        },
+      },
+      h("div", {}, "Co-founder & CTO at Intake"),
+      h("div", {}, "bytay.dev"),
+    ),
   );
 }
 
@@ -124,75 +120,21 @@ function buildPostOg(title) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        backgroundColor: "#0a0a0a",
-        padding: "80px 90px",
-        fontFamily: "Inter",
+        backgroundColor: BG,
+        padding: "64px 60px 54px",
+        fontFamily: "Figtree",
       },
     },
     h(
       "div",
-      { style: { display: "flex", flexDirection: "column" } },
-      h(
-        "div",
-        {
-          style: {
-            fontSize: 24,
-            fontWeight: 400,
-            color: "#6b6b6b",
-            letterSpacing: "-0.5px",
-            lineHeight: 1,
-            marginBottom: 32,
-          },
-        },
-        "bytay.dev/blog",
-      ),
-      h(
-        "div",
-        {
-          style: {
-            fontSize: 52,
-            fontWeight: 500,
-            color: "#e6e6e6",
-            letterSpacing: "-2px",
-            lineHeight: 1.2,
-          },
-        },
-        title,
-      ),
+      { style: { fontSize: 76, fontWeight: 700, color: INK, letterSpacing: "-2.6px", lineHeight: 1.04 } },
+      title,
     ),
-    buildFooter(),
-  );
-}
-
-function buildFooter() {
-  return h(
-    "div",
-    {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 14,
-      },
-    },
-    h("div", {
-      style: {
-        width: 4,
-        height: 26,
-        backgroundColor: "#f97316",
-        borderRadius: 2,
-      },
-    }),
     h(
       "div",
-      {
-        style: {
-          fontSize: 24,
-          fontWeight: 400,
-          color: "#6b6b6b",
-          letterSpacing: "0.04em",
-        },
-      },
-      "Oscar Fernandez",
+      { style: { display: "flex", justifyContent: "space-between", fontSize: 32, color: MUT, letterSpacing: "-0.4px" } },
+      h("div", {}, "Oscar Fernandez"),
+      h("div", {}, "bytay.dev"),
     ),
   );
 }
@@ -217,22 +159,21 @@ const posts = readdirSync(blogDir)
   })
   .filter((p) => !p.draft);
 
-// The dark theme's colors for the classes the cover SVGs draw with.
+// What global.css gives the classes the cover SVGs draw with
 const COVER_STYLE = `<style>
-  .ill-bg { fill: #181818 } .ill-paper { fill: #111111 }
-  .ill-fill { fill: #e6e6e6 } .ill-fill-2 { fill: #7f7f7f }
-  .ill-accent { fill: #f97316 } .ill-accent-dim { fill: rgba(249, 115, 22, 0.08) }
-  .ill-line { fill: none; stroke: #e6e6e6 } .ill-line-2 { fill: none; stroke: #7f7f7f }
-  .ill-line-3 { fill: none; stroke: #2c2c2c } .ill-line-accent { fill: none; stroke: #f97316 }
-  .ill-text { fill: #e6e6e6 } .ill-text-2 { fill: #a3a3a3 } .ill-text-3 { fill: #7f7f7f }
-  .fig-bar { fill: #f97316 } .fig-bar-2 { fill: #533b2b }
+  .ill-bg { fill: ${SOFT} } .ill-paper { fill: ${BG} }
+  .ill-fill, .ill-text { fill: ${INK} } .ill-accent, .fig-bar { fill: ${ORANGE} }
+  .ill-fill-2, .ill-text-2, .ill-text-3 { fill: ${MUT} }
+  .ill-accent-dim { fill: rgba(249, 115, 22, 0.08) } .fig-bar-2 { fill: #533b2b }
+  .ill-line { fill: none; stroke: ${INK} } .ill-line-accent { fill: none; stroke: ${ORANGE} }
+  .ill-line-2 { fill: none; stroke: ${MUT} } .ill-line-3 { fill: none; stroke: ${LINE} }
 </style>`;
 
 function renderCover(path) {
   const svg = readFileSync(path, "utf-8").replace(/(<svg[^>]*>)/, `$1${COVER_STYLE}`);
   const resvg = new Resvg(svg, {
     fitTo: { mode: "width", value: WIDTH },
-    background: "#0a0a0a",
+    background: BG,
   });
   return resvg.render().asPng();
 }

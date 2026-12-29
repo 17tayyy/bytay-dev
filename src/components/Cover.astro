@@ -1,0 +1,24 @@
+---
+import { coverSvg } from "../utils/covers";
+
+interface Props {
+  id: string;
+  label?: string;
+}
+
+const { id, label } = Astro.props;
+const svg = coverSvg(id);
+---
+
+{
+  svg && (
+    <div
+      class="cover ill"
+      data-cover
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : "true"}
+      set:html={svg}
+    />
+  )
+}

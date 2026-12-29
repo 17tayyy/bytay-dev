@@ -1,6 +1,7 @@
 ---
-import Layout from "../layouts/Layout.astro";
 import { getEntry, render } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import SheetTitle from "../components/SheetTitle.astro";
 
 const entry = await getEntry("about", "about");
 if (!entry) {
@@ -13,47 +14,32 @@ const { Content } = await render(entry);
   title="About | Oscar Fernandez"
   description="The longer version. How I went from modding game servers to building production backend systems and doing security research."
 >
-  <div class="page-header">
-    <h1 class="page-title">About</h1>
-    <p class="page-desc">The longer version.</p>
-  </div>
-
-  <div class="about-content">
-    <div class="prose narrative">
+  <div class="about">
+    <SheetTitle title="About"><p class="meta">The longer version.</p></SheetTitle>
+    <div class="prose story">
       <Content />
     </div>
-
-    <p class="cv-nudge">
-      <a href="/cv/">The structured version lives here.</a>
-    </p>
+    <p class="more"><a class="link" href="/cv/">The structured version lives here.</a></p>
   </div>
 </Layout>
 
 <style>
-  .about-content {
-    max-width: 600px;
+  .about {
+    max-width: 700px;
+    margin: 0 auto;
+    font-size: 19px;
   }
 
-  .narrative p {
-    color: var(--text-2);
-    margin-bottom: 1.1rem;
+  .about .meta {
+    margin-top: 14px;
   }
 
-  .narrative p:last-child {
-    margin-bottom: 0;
+  .story {
+    margin-top: 48px;
+    font-size: inherit;
   }
 
-  .cv-nudge {
-    margin-top: 2.5rem;
-    font-size: 0.82rem;
-  }
-
-  .cv-nudge a {
-    color: var(--text-3);
-    transition: color 0.15s;
-  }
-
-  .cv-nudge a:hover {
-    color: var(--text-2);
+  .more {
+    margin-top: 2em;
   }
 </style>

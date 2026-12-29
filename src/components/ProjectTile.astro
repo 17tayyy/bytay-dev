@@ -42,7 +42,7 @@ const screen = visual?.screen;
       <div class="frame">
         {screen === "code" ? (
           <div class="code">
-            <Code code={ardiqExample} lang="python" themes={{ light: "github-light", dark: "github-dark" }} defaultColor={false} />
+            <Code code={ardiqExample} lang="python" theme="css-variables" />
           </div>
         ) : screen.light && screen.dark ? (
           <>
@@ -74,16 +74,8 @@ const screen = visual?.screen;
     position: relative;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    background: var(--soft);
     container-type: inline-size;
-    transition: border-color 0.15s;
-  }
-
-  :global(:root[data-theme="light"]) .theme-dark,
-  :global(:root[data-theme="dark"]) .theme-light {
-    display: none;
   }
 
   .brand {
@@ -93,7 +85,7 @@ const screen = visual?.screen;
     align-items: center;
     justify-content: center;
     gap: 3.2cqw;
-    color: var(--text);
+    color: var(--ink);
   }
 
   .mark {
@@ -124,8 +116,8 @@ const screen = visual?.screen;
     top: 11%;
     width: 112%;
     overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border-2);
+    background: var(--bg);
+    border: 1px solid var(--line);
     border-radius: 6px 0 0 0;
   }
 
