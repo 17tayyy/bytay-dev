@@ -18,7 +18,7 @@ const [latest] = await getPosts();
   <div class="home">
     <PageTitle words={["Oscar", "Fernandez"]} fill />
     <p class="intro">
-      Hi! I'm Oscar, an AI engineer from Mataró, Barcelona. I'm co-founder and CTO at <a
+      Hi! I'm Oscar, an AI engineer from Mataró, Barcelona. I'm <span class="whole">co-founder</span> and CTO at <a
         class="link"
         href="https://www.intake.es"
         target="_blank"
@@ -27,73 +27,75 @@ const [latest] = await getPosts();
       where I build our AI agent and everything around it, mostly in Python. I also build open-source tools for coding
       agents, and I still do security research on the side. This is where I write about it.
     </p>
-    <div class="foot">
-      {
-        latest && (
-          <a class="latest" href={postHref(latest)} data-post={postHref(latest)}>
-            <Cover id={latest.id} />
-            <div>
-              <h2 class="meta">Latest post</h2>
-              <p class="latest-title">{latest.data.title}</p>
-              <PostMeta post={latest} />
-            </div>
-          </a>
-        )
-      }
-      <SocialLinks />
-    </div>
+    {
+      latest && (
+        <a class="latest" href={postHref(latest)} data-post={postHref(latest)}>
+          <Cover id={latest.id} />
+          <h2 class="meta">Latest post</h2>
+          <p class="latest-title">{latest.data.title}</p>
+          <PostMeta post={latest} />
+        </a>
+      )
+    }
+    <SocialLinks />
   </div>
 </Layout>
 
 <style>
   .home {
-    display: flex;
-    flex-direction: column;
+    /* As big as fits beside the intro and above the fold, at the cover's 1200 x 630 */
+    --cover: clamp(
+      264px,
+      min(35vw, calc((100vh - var(--header-height) - var(--band-height) - 180px) * 1.9)),
+      760px
+    );
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+    column-gap: clamp(40px, 5vw, 96px);
     min-height: calc(100vh - var(--header-height));
     min-height: calc(100dvh - var(--header-height));
+    padding-bottom: 32px;
   }
 
-  .home > :global(*) {
-    flex: none;
+  .home > :global(.title-band) {
+    grid-column: 1 / -1;
   }
 
   .intro {
-    max-width: 32em;
+    max-width: 29em;
     padding: 8px 0 32px;
-    font-size: clamp(22px, min(2.35vw, 4vh), 40px);
+    font-size: clamp(20px, min(2.1vw, 3.7vh), 42px);
     font-weight: 500;
     letter-spacing: -0.022em;
     line-height: 1.26;
     text-wrap: pretty;
   }
 
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px 60px;
-    margin-top: auto;
-    padding-bottom: 32px;
+  .whole {
+    white-space: nowrap;
+  }
+
+  .home > :global(.social) {
+    grid-area: 3 / 1;
   }
 
   .latest {
-    display: grid;
-    grid-template-columns: clamp(150px, 13vw, 230px) minmax(0, 24em);
-    gap: 20px;
-    align-items: end;
+    grid-area: 2 / 2 / 4 / 3;
+    align-self: end;
+    width: var(--cover);
   }
 
   .latest h2 {
+    margin-top: 14px;
     font-weight: 400;
   }
 
   .latest-title {
-    margin: 2px 0 3px;
-    font-size: 19px;
+    margin: 2px 0 4px;
+    font-size: clamp(20px, 1.6vw, 26px);
     font-weight: 600;
-    letter-spacing: -0.012em;
-    line-height: 1.3;
+    letter-spacing: -0.018em;
+    line-height: 1.22;
     text-wrap: balance;
     text-decoration: underline;
     text-decoration-color: transparent;
@@ -106,41 +108,32 @@ const [latest] = await getPosts();
     text-decoration-color: currentColor;
   }
 
-  @media (max-height: 860px) and (min-width: 861px) {
-    .intro {
-      padding: 0 0 20px;
-      font-size: clamp(20px, min(2.35vw, 3.6vh), 40px);
-    }
-
-    .foot {
-      padding-bottom: 24px;
-    }
-  }
-
   @media (max-width: 860px) {
+    .home {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 22px;
+    }
+
     .intro {
-      padding: 0 0 24px;
+      padding: 0 0 28px;
       font-size: clamp(20px, 5.4vw, 26px);
       line-height: 1.28;
     }
 
-    .foot {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 20px;
-      padding-bottom: 22px;
-    }
-
     .latest {
-      grid-template-columns: 118px minmax(0, 1fr);
-      gap: 16px;
-      align-items: center;
+      align-self: stretch;
+      width: auto;
+      margin: auto 0 22px;
       font-size: 16px;
     }
 
+    .latest h2 {
+      margin-top: 12px;
+    }
+
     .latest-title {
-      font-size: 17.5px;
-      line-height: 1.25;
+      font-size: 22px;
     }
   }
 </style>

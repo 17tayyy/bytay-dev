@@ -50,6 +50,23 @@ export function startTitle() {
   });
   document.documentElement.addEventListener("pointerleave", () => dots.leave());
 
+  // A tap is over before the dots have moved, so they hold for a moment after it.
+  let lifted = 0;
+  const touch = (event: TouchEvent) => {
+    clearTimeout(lifted);
+    const box = canvas.getBoundingClientRect();
+    const { clientX, clientY } = event.touches[0];
+    if (box.bottom > 0) dots.point(clientX - box.left, clientY - box.top, true);
+  };
+  const lift = () => {
+    clearTimeout(lifted);
+    lifted = window.setTimeout(() => dots.leave(), 280);
+  };
+  addEventListener("touchstart", touch, { passive: true });
+  addEventListener("touchmove", touch, { passive: true });
+  addEventListener("touchend", lift);
+  addEventListener("touchcancel", lift);
+
   async function start() {
     const line = document.querySelector<HTMLElement>("[data-title] [data-line]");
     const style = getComputedStyle(line ?? document.body);

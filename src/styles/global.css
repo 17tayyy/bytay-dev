@@ -91,7 +91,8 @@
 @media (max-width: 860px) {
   :root {
     --header-height: 60px;
-    --band-height: clamp(168px, 27vh, 236px);
+    /* Never shorter than those two lines, which on a tablet are big */
+    --band-height: max(clamp(168px, 27vh, 236px), calc(var(--title-size) * 2.2 + 8px));
     /* On a phone the name takes two lines, and "Fernandez" is 4.64em wide */
     --title-size: calc((100vw - 2 * var(--px)) / 4.7);
   }
@@ -282,8 +283,28 @@ main:focus {
 
 .brand .mark {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: auto;
+  height: 38px;
+}
+
+.mark:not(.signed) path {
+  animation: sign 1.2s cubic-bezier(0.5, 0.1, 0.3, 1) 0.15s backwards;
+}
+
+@keyframes sign {
+  from {
+    stroke-dasharray: 0 2;
+  }
+
+  to {
+    stroke-dasharray: 1 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark:not(.signed) path {
+    animation: none;
+  }
 }
 
 .brand-name {
@@ -326,13 +347,18 @@ main:focus {
 }
 
 .theme-toggle svg {
-  width: 18px;
-  height: 18px;
-  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-:root[data-theme="dark"] .theme-toggle svg {
-  transform: rotate(180deg);
+:root[data-theme="light"] .icon-sun,
+:root[data-theme="dark"] .icon-moon {
+  display: none;
 }
 
 .read-line {
@@ -383,8 +409,16 @@ main:focus {
 }
 
 @media (max-width: 359px) {
+  .site-header {
+    gap: 8px;
+  }
+
+  .brand .mark {
+    height: 32px;
+  }
+
   .site-nav {
-    gap: 10px;
+    gap: 9px;
   }
 
   .nav-link {
@@ -416,6 +450,14 @@ main:focus {
   letter-spacing: -0.015em;
   line-height: 0.9;
   white-space: nowrap;
+}
+
+/* Holding a finger on the letters moves their dots, it does not select them */
+@media (pointer: coarse) {
+  .page-title {
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 
 .page-title-fill {

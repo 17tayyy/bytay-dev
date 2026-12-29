@@ -69,6 +69,9 @@ export class DotTitle {
   private last = 0;
   private pointer: { x: number; y: number } | null = null;
   private bent: [number, number] | null = null;
+  // A finger hides what it touches, so it reaches and pushes further than the mouse.
+  private reach = 0;
+  private push = 0;
   private stamps = new Map<string, Float32Array>();
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -122,9 +125,11 @@ export class DotTitle {
     this.trip = null;
   }
 
-  point(x: number, y: number) {
+  point(x: number, y: number, finger = false) {
     if (calm.matches || y > this.h) return this.leave();
     this.pointer = { x, y };
+    this.reach = finger ? 120 : clamp(this.w * 0.1, 74, 160);
+    this.push = this.grain * (finger ? 14 : 8);
     this.wake();
   }
 
@@ -264,8 +269,7 @@ export class DotTitle {
 
   // Dots near the pointer lean away and come back without bouncing, so it leaves a wake.
   private bend(dt: number): boolean {
-    const reach = clamp(this.w * 0.1, 74, 160);
-    const push = this.grain * 8;
+    const { reach, push } = this;
     let lo = this.count;
     let hi = -1;
     if (this.pointer) {
@@ -335,7 +339,7 @@ export class DotTitle {
   // With a range, repaints only that vertical strip.
   private paint(left?: number, right?: number) {
     const { ctx } = this;
-    const pad = this.grain * 10;
+    const pad = this.grain * 16;
     let from = 0;
     let to = this.trip?.count ?? this.count;
     ctx.save();

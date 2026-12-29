@@ -44,6 +44,17 @@ export function startPageTransitions() {
     const trip = event as TransitionBeforePreparationEvent;
     from = trip.from.pathname;
     to = trip.to.pathname;
+
+    // If the site was published again since this tab opened, load the page for real:
+    // swapping it in would leave both versions of the scripts running.
+    const load = trip.loader;
+    trip.loader = async () => {
+      await load();
+      if (trip.newDocument.documentElement.dataset.build === document.documentElement.dataset.build) return;
+      if (trip.navigationType === "traverse") location.reload();
+      else location.assign(trip.to);
+      await new Promise(() => {});
+    };
   });
   document.addEventListener("astro:after-preparation", () => nameShared(document, from, from, to));
   document.addEventListener("astro:before-swap", (event) => {
