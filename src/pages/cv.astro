@@ -3,17 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import PageTitle from "../components/PageTitle.astro";
 import cvData from "../data/cv.json";
 
-const {
-  name,
-  title,
-  contact,
-  experience,
-  projects,
-  education,
-  training,
-  skills,
-  languages,
-} = cvData;
+const { name, title, contact, experience, projects, education, training, skills, languages } = cvData;
 
 function shortPeriod(period: string): string {
   return period
@@ -49,53 +39,58 @@ function shortPeriod(period: string): string {
 
     <section class="section dotted">
       <h2 class="section-title">Experience</h2>
-      <div class="entries">
-        {
-          experience.map((entry) => (
-            <div class="entry">
-              <div class="entry-head">
-                <h3>{entry.role}</h3>
-                <span class="meta">{shortPeriod(entry.period)}</span>
-              </div>
-              <p>{[entry.company, entry.location].filter(Boolean).join(" · ")}</p>
-              {entry.description && <p>{entry.description}</p>}
-              <ul>
-                {entry.bullets.map((bullet) => (
-                  <li>{bullet}</li>
+      {
+        experience.map((job) => (
+          <article class="job">
+            <header>
+              <h3>{job.company.split(" · ")[0]}</h3>
+              <p>{job.role}</p>
+              <p class="meta">{[...job.company.split(" · ").slice(1), job.location].join(", ")}</p>
+              <p class="meta">{shortPeriod(job.period)}</p>
+            </header>
+            <div class="work">
+              <p class="lead">{job.description}</p>
+              <ul class="did">
+                {job.bullets.map((bullet) => (
+                  <li>
+                    <h4>{bullet.label}</h4>
+                    <p>{bullet.text}</p>
+                  </li>
                 ))}
               </ul>
-              {entry.tags.length > 0 && <p class="meta">{entry.tags.join(", ")}</p>}
+              <p class="meta stack">{job.tags.join(", ")}</p>
             </div>
-          ))
-        }
-      </div>
+          </article>
+        ))
+      }
     </section>
 
     <section class="section dotted">
       <h2 class="section-title">Projects</h2>
-      <div class="entries">
+      <ul class="projects">
         {
           projects.map((project) => (
-            <div class="entry">
-              <div class="entry-head">
-                <h3>{project.name}</h3>
-                {project.link && (
+            <li>
+              <h3>
+                {project.link ? (
                   <a class="link" href={project.link.url} target="_blank" rel="noopener noreferrer">
-                    {project.link.label === "github" ? "GitHub" : project.link.label}
+                    {project.name}
                   </a>
+                ) : (
+                  project.name
                 )}
-              </div>
+              </h3>
               <p>{project.description}</p>
               <p class="meta">{project.stack.split(" / ").join(", ")}</p>
-            </div>
+            </li>
           ))
         }
-      </div>
+      </ul>
     </section>
 
     <section class="section dotted">
       <h2 class="section-title">Technical skills</h2>
-      <dl class="pairs">
+      <dl class="columns">
         {
           skills.map((skill) => (
             <div>
@@ -107,62 +102,63 @@ function shortPeriod(period: string): string {
       </dl>
     </section>
 
-    <section class="section dotted">
-      <h2 class="section-title">Education</h2>
-      <div class="entries">
-        {
-          education.map((entry) => (
-            <div class="entry">
-              <div class="entry-head">
+    <div class="columns last dotted">
+      <section class="wide">
+        <h2 class="section-title">Education</h2>
+        <ul class="pair">
+          {
+            education.map((entry) => (
+              <li>
                 <h3>{entry.degree}</h3>
-                <span class="meta">{shortPeriod(entry.period)}</span>
-              </div>
-              {entry.institution && <p>{entry.institution}</p>}
-              {entry.note && <p>{entry.note}</p>}
-            </div>
-          ))
-        }
-      </div>
-    </section>
+                <p>{entry.institution}</p>
+                <p class="meta">{shortPeriod(entry.period)}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
 
-    <section class="section dotted">
-      <h2 class="section-title">Languages</h2>
-      <dl class="pairs">
-        {
-          languages.map((language) => (
-            <div>
-              <dt>{language.label}</dt>
-              <dd>{language.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </section>
-
-    <section class="section dotted">
-      <h2 class="section-title">Additional training</h2>
-      <div class="entries">
-        {
-          training.map((entry) => (
-            <div class="entry">
-              <div class="entry-head">
+      <section>
+        <h2 class="section-title">Additional training</h2>
+        <ul>
+          {
+            training.map((entry) => (
+              <li>
                 <h3>{entry.title}</h3>
-                {entry.period && <span class="meta">{entry.period}</span>}
+                <p>{entry.note}</p>
+                <p class="meta">{entry.period}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="section-title">Languages</h2>
+        <dl class="tongues">
+          {
+            languages.map((language) => (
+              <div>
+                <dt>{language.label}</dt>
+                <dd>{language.value}</dd>
               </div>
-              {entry.subtitle && <p>{entry.subtitle}</p>}
-              {entry.note && <p>{entry.note}</p>}
-            </div>
-          ))
-        }
-      </div>
-    </section>
+            ))
+          }
+        </dl>
+      </section>
+    </div>
   </div>
 </Layout>
 
 <style>
   .cv {
-    font-size: 17.5px;
-    line-height: 1.55;
+    --gap: clamp(28px, 3.4vw, 60px);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .name {
+    display: none;
   }
 
   .top {
@@ -171,10 +167,6 @@ function shortPeriod(period: string): string {
     align-items: flex-end;
     justify-content: space-between;
     gap: 24px 28px;
-  }
-
-  .name {
-    display: none;
   }
 
   .role {
@@ -191,95 +183,195 @@ function shortPeriod(period: string): string {
     margin-top: 8px;
   }
 
-  .section {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 2.2fr);
-    gap: 0 clamp(28px, 4vw, 70px);
-    margin-top: clamp(48px, 5vw, 80px);
+  .section,
+  .last {
+    margin-top: clamp(48px, 4.6vw, 76px);
     padding-top: 30px;
   }
 
-  .entries,
-  .pairs {
-    max-width: 760px;
+  .section > .section-title {
+    margin-bottom: clamp(26px, 2.4vw, 38px);
   }
 
-  .entry + .entry {
-    margin-top: 40px;
+  h3,
+  h4,
+  dt {
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
   }
 
-  .entry > * + * {
+  /* Every block sits on the same four columns */
+  .job,
+  .projects li,
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px var(--gap);
+  }
+
+  .job > header {
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+    align-self: start;
+  }
+
+  .work {
+    grid-column: span 3;
+  }
+
+  .job + .job {
+    margin-top: clamp(48px, 4.4vw, 72px);
+  }
+
+  .job h3 {
+    margin-bottom: 6px;
+    font-size: clamp(24px, 1.9vw, 30px);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+
+  .lead {
+    max-width: 38em;
+    font-size: clamp(19px, 1.4vw, 22px);
+    font-weight: 500;
+    letter-spacing: -0.014em;
+    line-height: 1.38;
+    text-wrap: pretty;
+  }
+
+  .did {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px var(--gap);
+    margin-top: 28px;
+  }
+
+  .did p {
+    margin-top: 3px;
+    max-width: 34em;
+    text-wrap: pretty;
+  }
+
+  .stack {
+    max-width: 48em;
+    margin-top: 28px;
+  }
+
+  .projects li + li {
+    margin-top: 26px;
+  }
+
+  .projects h3 {
+    font-size: 20px;
+    line-height: 1.28;
+  }
+
+  .projects p:not(.meta) {
+    grid-column: span 2;
+    max-width: 44em;
+    text-wrap: pretty;
+  }
+
+  .columns dd,
+  .last p {
+    margin-top: 3px;
+  }
+
+  .wide {
+    grid-column: span 2;
+  }
+
+  .last .section-title {
+    margin-bottom: 20px;
+    font-size: clamp(22px, 1.8vw, 28px);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px var(--gap);
+  }
+
+  .tongues div + div {
     margin-top: 10px;
   }
 
-  .entry > .entry-head + p {
-    margin-top: 2px;
+  .tongues dd {
+    margin-top: 0;
   }
 
-  .entry-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 2px 24px;
-  }
+  @media (max-width: 1100px) {
+    .projects li {
+      row-gap: 6px;
+    }
 
-  .entry-head h3 {
-    font-size: 22px;
-    letter-spacing: -0.018em;
-    line-height: 1.25;
-  }
+    .projects p:not(.meta),
+    .projects .meta {
+      grid-column: 2 / -1;
+    }
 
-  .entry ul {
-    padding-left: 1.1em;
-    list-style: disc;
-  }
-
-  .entry li + li {
-    margin-top: 7px;
-  }
-
-  .entry li::marker {
-    color: var(--mut);
-  }
-
-  .entry ul + p {
-    margin-top: 14px;
-  }
-
-  .pairs > div {
-    display: grid;
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: 0 24px;
-  }
-
-  .pairs > div + div {
-    margin-top: 12px;
-  }
-
-  .pairs dt {
-    font-weight: 600;
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (max-width: 860px) {
-    .section {
-      display: block;
+    .job,
+    .projects li,
+    .did,
+    .columns,
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .section-title {
-      padding-bottom: 22px;
-      font-size: 32px;
+    .wide,
+    .work,
+    .projects p:not(.meta),
+    .projects .meta {
+      grid-column: auto;
     }
 
-    .pairs > div {
-      display: block;
+    .job > header {
+      position: static;
+    }
+
+    .section-title,
+    .last .section-title {
+      font-size: 30px;
+    }
+
+    .job {
+      gap: 18px;
+    }
+
+    .did {
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .stack {
+      margin-top: 22px;
+    }
+
+    .projects li {
+      gap: 6px;
+    }
+
+    .columns {
+      gap: 20px;
+    }
+
+    .last {
+      gap: 44px;
     }
   }
 
   @media print {
     .cv {
-      font-size: 10.5pt;
-      line-height: 1.4;
+      --gap: 18pt;
+      font-size: 9.5pt;
+      line-height: 1.36;
     }
 
     .button,
@@ -297,40 +389,94 @@ function shortPeriod(period: string): string {
     }
 
     .role {
-      font-size: 14pt;
+      font-size: 13pt;
       font-weight: 500;
     }
 
-    .section {
-      display: block;
-      margin-top: 22pt;
-      padding-top: 12pt;
+    .section,
+    .last {
+      margin-top: 16pt;
+      padding-top: 10pt;
     }
 
-    .section-title {
-      padding-bottom: 8pt;
-      font-size: 16pt;
+    .section > .section-title,
+    .last .section-title {
+      margin-bottom: 8pt;
+      font-size: 14pt;
     }
 
-    .entries,
-    .pairs {
-      max-width: none;
+    .job,
+    .projects li {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4pt var(--gap);
     }
 
-    .entry-head h3 {
-      font-size: 12pt;
+    .job > header {
+      position: static;
     }
 
-    .entry {
+    .work,
+    .projects p:not(.meta),
+    .projects .meta {
+      grid-column: span 3;
+    }
+
+    .job + .job {
+      margin-top: 16pt;
+    }
+
+    .job h3 {
+      font-size: 13pt;
+    }
+
+    .lead {
+      font-size: 10.5pt;
+    }
+
+    .did,
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7pt var(--gap);
+      margin-top: 8pt;
+    }
+
+    .stack {
+      margin-top: 8pt;
+    }
+
+    .projects li + li {
+      margin-top: 8pt;
+    }
+
+    .projects h3 {
+      font-size: 10.5pt;
+    }
+
+    .projects .meta {
+      grid-column-start: 2;
+    }
+
+    .columns {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12pt var(--gap);
+    }
+
+    .wide {
+      grid-column: span 2;
+    }
+
+    .did li,
+    .projects li,
+    .columns > * {
       break-inside: avoid;
     }
 
-    .entry + .entry {
-      margin-top: 14pt;
+    .section-title {
+      break-after: avoid;
     }
 
     @page {
-      margin: 1.5cm 2cm;
+      margin: 1.4cm 1.6cm;
     }
   }
 </style>
