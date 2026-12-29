@@ -2,6 +2,8 @@
 // that lean away, and to go from one word to another every dot of the first travels to a
 // place in the second and closes up there.
 
+import { BEFORE, DotPainter, FIELDS, NONE, NOW, PIECE } from "./dot-painter";
+
 export interface Line {
   text: string;
   x: number;
@@ -21,8 +23,6 @@ const MIN_COVER = 0.004;
 // Radius of a dot that has just come off the type, in cells, and how small it gets once apart
 const CLOSED = 0.75;
 const APART = 0.66;
-// Below this much opening a dot is still a piece of the type, so its edges stay sharp.
-const PIECE = 0.35;
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const ease = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2);
@@ -37,8 +37,8 @@ interface Trip {
   from: Float32Array;
   to: Float32Array;
   wait: Float32Array;
-  // The type the dots come off, if they were at rest
-  type: HTMLCanvasElement | null;
+  // Whether the dots come off type at rest
+  solid: boolean;
 }
 
 // The indexes of the dots in vertical strips from left to right, each strip from top to
@@ -67,12 +67,13 @@ function write(pen: CanvasRenderingContext2D, lines: Line[]) {
 }
 
 export class DotTitle {
-  private ctx: CanvasRenderingContext2D;
+  private painter: DotPainter;
   private w = 0;
   private h = 0;
   private ratio = 1;
   private grain = 3;
   private ink = "#000";
+  private rgb = [0, 0, 0];
 
   // The title at rest, sorted by x
   private count = 0;
@@ -93,33 +94,47 @@ export class DotTitle {
   private push = 0;
   private stamps = new Map<string, Float32Array>();
   private lines: Line[] = [];
-  // The solid title, at the canvas's own size
-  private type: HTMLCanvasElement | null = null;
   private settled = false;
+  private data = new Float32Array(0);
+  private lost = false;
 
-  constructor(private canvas: HTMLCanvasElement) {
-    this.ctx = canvas.getContext("2d")!;
+  // With asText, the title at rest is the page's own text and the canvas only shows up to move it.
+  constructor(
+    private canvas: HTMLCanvasElement,
+    private asText: boolean,
+  ) {
+    this.painter = new DotPainter(canvas);
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      this.lost = true;
+      this.trip = null;
+      this.settle();
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      this.lost = false;
+      this.painter.build();
+      this.load();
+      this.settle();
+    });
   }
 
   // Returns whether the size changed, which clears the canvas.
   fit(): boolean {
-    const w = this.canvas.clientWidth;
-    const h = this.canvas.clientHeight;
-    const ratio = Math.min(3, window.devicePixelRatio || 1);
+    const { width: w, height: h } = this.canvas.getBoundingClientRect();
+    const ratio = Math.min(4, window.devicePixelRatio || 1);
     if (!w || !h) return false;
     const pw = Math.round(w * ratio);
     const ph = Math.round(h * ratio);
     if (this.canvas.width === pw && this.canvas.height === ph) return false;
     this.canvas.width = pw;
     this.canvas.height = ph;
-    this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.w = w;
     this.h = h;
     this.ratio = ratio;
     // Whole device pixels, so the cells taken out of the type leave no seams
     this.grain = Math.round((w <= 860 ? 2.6 : clamp(w / 400, 2.8, 4.4)) * ratio) / ratio;
     this.stamps.clear();
-    this.type = null;
+    this.settled = false;
     this.count = 0;
     this.trip = null;
     return true;
@@ -127,24 +142,32 @@ export class DotTitle {
 
   tint(color: string) {
     this.ink = color;
-    this.type = this.set(this.lines);
-    this.paint();
+    this.rgb = (color.match(/[\d.]+/g) ?? []).slice(0, 3).map((part) => Number(part) / 255);
+    if (this.trip) this.trip.solid = false;
+    this.load();
+    if (!this.shown) this.paint();
+  }
+
+  // Puts the canvas in the place of the text, before the page's picture is taken.
+  take() {
+    if (this.shown && !this.lost) this.paint();
   }
 
   show(lines: Line[], jump = false) {
     if (!this.w) return;
     const before = this.current();
-    const old = this.settled && !this.trip && !this.bent ? this.type : null;
+    const solid = this.settled && !this.trip && !this.bent;
     const goal = this.stamp(lines);
     const left = this.lines;
     this.lines = lines;
-    this.type = this.set(lines);
+    this.painter.turn();
+    this.load();
     this.rest(goal);
     this.settled = true;
-    this.trip = jump || calm.matches ? null : this.plan(before, goal, left, old);
+    this.trip = jump || calm.matches || this.lost ? null : this.plan(before, goal, left, solid);
     this.started = 0;
     if (this.trip) this.wake();
-    else this.paint();
+    else this.settle();
   }
 
   // Shifts every dot at once, for when the page scrolls under the canvas between two titles.
@@ -172,7 +195,19 @@ export class DotTitle {
     this.wake();
   }
 
-  private set(lines: Line[]): HTMLCanvasElement {
+  // Whether the page's own text is what is on screen
+  private get shown(): boolean {
+    return document.documentElement.hasAttribute("data-plain");
+  }
+
+  private settle() {
+    if (this.asText || this.lost) document.documentElement.setAttribute("data-plain", "");
+    else this.paint();
+  }
+
+  // Hands the solid title to the painter, at the canvas's own size.
+  private load() {
+    if (!this.w || this.lost) return;
     const type = document.createElement("canvas");
     type.width = this.canvas.width;
     type.height = this.canvas.height;
@@ -180,8 +215,8 @@ export class DotTitle {
     const pen = type.getContext("2d", { willReadFrequently: true })!;
     pen.scale(this.ratio, this.ratio);
     pen.fillStyle = this.ink;
-    write(pen, lines);
-    return type;
+    write(pen, this.lines);
+    this.painter.load(type);
   }
 
   // The grid cells the text covers, as x, y and radius. A dot's area is its cell's ink.
@@ -239,7 +274,7 @@ export class DotTitle {
     return out;
   }
 
-  private plan(before: Float32Array, goal: Float32Array, left: Line[], type: HTMLCanvasElement | null): Trip {
+  private plan(before: Float32Array, goal: Float32Array, left: Line[], solid: boolean): Trip {
     const n = before.length / 3;
     const m = goal.length / 3;
     const count = Math.max(n, m);
@@ -252,7 +287,7 @@ export class DotTitle {
       from: new Float32Array(count * 3),
       to: new Float32Array(count * 3),
       wait: new Float32Array(count),
-      type,
+      solid,
     };
     const a = order(before);
     const b = order(goal);
@@ -325,6 +360,7 @@ export class DotTitle {
     }
     const bending = !this.trip && this.bend(dt);
     if (this.trip || bending) this.frame = requestAnimationFrame(this.tick);
+    else if (!this.bent) this.settle();
   };
 
   // Dots near the pointer lean away and come back without bouncing, so it leaves a wake.
@@ -379,8 +415,8 @@ export class DotTitle {
         end = i;
       }
     }
-    this.paint(this.x[lo], this.x[hi]);
     this.bent = first < 0 ? null : [first, end];
+    this.paint();
     return moving;
   }
 
@@ -400,71 +436,26 @@ export class DotTitle {
     return Math.abs(this.offX[i]) + Math.abs(this.offY[i]) > 0.3;
   }
 
-  // With a range, repaints only that vertical strip.
-  private paint(left?: number, right?: number) {
-    const { ctx, trip, ratio, grain: g } = this;
-    const pad = g * 16;
-    let from = 0;
-    let to = trip?.count ?? this.count;
-    ctx.save();
-    if (left !== undefined && right !== undefined) {
-      // Whole device pixels, so the strip's edges leave no seam.
-      const x = Math.floor((left - pad) * ratio) / ratio;
-      const width = Math.ceil((right + pad - x) * ratio) / ratio;
-      ctx.beginPath();
-      ctx.rect(x, 0, width, this.h);
-      ctx.clip();
-      ctx.clearRect(x, 0, width, this.h);
-      from = this.after(x - pad);
-      to = this.after(x + width + pad);
-    } else {
-      ctx.clearRect(0, 0, this.w, this.h);
-    }
-    if (!trip) this.paintType(from, to);
-
-    ctx.fillStyle = this.ink;
-    ctx.beginPath();
-    // Pieces at the edge of a letter: the type to copy from, the cell and where it is now
-    const edges: [HTMLCanvasElement, number, number, number, number][] = [];
-    const full = g * CLOSED * 0.995;
+  private paint() {
+    if (this.lost) return;
+    const { trip } = this;
+    const [from, to] = trip ? [0, trip.count] : this.bent ? [this.bent[0], this.bent[1] + 1] : [0, 0];
+    if (this.data.length < (to - from) * FIELDS) this.data = new Float32Array((to - from) * FIELDS);
+    let n = 0;
     this.each(from, to, (x, y, r, i, open, p) => {
       if (r < 0.12 || (!trip && !this.loose(i))) return;
-      const source = trip && p < 0.5 ? trip.type : this.type;
-      if (open < PIECE && source) {
-        const cells = trip ? (p < 0.5 ? trip.from : trip.to) : null;
-        const cx = cells ? cells[i * 3] : this.x[i];
-        const cy = cells ? cells[i * 3 + 1] : this.y[i];
-        if ((cells ? cells[i * 3 + 2] : this.r[i]) < full) edges.push([source, cx, cy, x, y]);
-        else ctx.rect(x - g / 2 - 0.5, y - g / 2 - 0.5, g + 1, g + 1);
-        return;
-      }
-      ctx.moveTo(x + r, y);
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      const cells = trip && (p < 0.5 ? trip.from : trip.to);
+      const { data } = this;
+      data[n++] = x;
+      data[n++] = y;
+      data[n++] = r;
+      data[n++] = open;
+      data[n++] = cells ? cells[i * 3] : this.x[i];
+      data[n++] = cells ? cells[i * 3 + 1] : this.y[i];
+      data[n++] = !trip || p >= 0.5 ? NOW : trip.solid ? BEFORE : NONE;
     });
-    ctx.fill();
-
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const side = Math.round(g * ratio) + 2;
-    for (const [type, cx, cy, x, y] of edges) {
-      const sx = Math.round((cx - g / 2) * ratio) - 1;
-      const sy = Math.round((cy - g / 2) * ratio) - 1;
-      ctx.drawImage(type, sx, sy, side, side, sx + (x - cx) * ratio, sy + (y - cy) * ratio, side, side);
-    }
-    ctx.restore();
-  }
-
-  // The solid title, without the cells whose dots have come loose
-  private paintType(from: number, to: number) {
-    const { ctx, grain: g } = this;
-    if (!this.type || !this.settled) return;
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(this.type, 0, 0);
-    ctx.restore();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.beginPath();
-    for (let i = from; i < to; i++) if (this.loose(i)) ctx.rect(this.x[i] - g / 2, this.y[i] - g / 2, g, g);
-    ctx.fill();
-    ctx.globalCompositeOperation = "source-over";
+    const side = Math.round(this.grain * this.ratio);
+    this.painter.draw(this.data, n / FIELDS, !trip && this.settled, this.ratio, side, this.rgb);
+    document.documentElement.removeAttribute("data-plain");
   }
 }

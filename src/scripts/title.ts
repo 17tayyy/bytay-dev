@@ -2,10 +2,19 @@ import { DotTitle, type Line } from "./dots";
 
 // Draws the page's h1 on the canvas that every page shares, so going from one page
 // to the next turns one title into the other.
-export function startTitle() {
+export function startTitle(): { tint: () => void } | void {
   const canvas = document.querySelector<HTMLCanvasElement>("[data-dots]")!;
-  const dots = new DotTitle(canvas);
-  const pen = document.createElement("canvas").getContext("2d")!;
+  let dots: DotTitle;
+  try {
+    dots = new DotTitle(canvas, matchMedia("(pointer: coarse)").matches);
+  } catch {
+    // Without WebGL the title stays as the page's own text.
+    const plain = () => document.documentElement.setAttribute("data-plain", "");
+    document.addEventListener("astro:after-swap", plain);
+    return plain();
+  }
+  const foot = document.createElement("span");
+  foot.style.display = "inline-block";
   let ready = false;
   let scrolled = 0;
 
@@ -15,21 +24,24 @@ export function startTitle() {
       const style = getComputedStyle(el);
       const box = el.getBoundingClientRect();
       const size = parseFloat(style.fontSize);
-      const font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
-      pen.font = font;
-      const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = pen.measureText("x");
+      // An empty box sits on the baseline, and the browser draws text on a whole pixel.
+      el.append(foot);
+      const baseline = foot.getBoundingClientRect().bottom - origin.top;
+      foot.remove();
       return {
         text: el.textContent!.trim(),
         x: box.left - origin.left,
-        baseline: box.top - origin.top + (box.height - up - down) / 2 + up,
+        baseline: Math.round(baseline * devicePixelRatio) / devicePixelRatio,
         size,
         spacing: parseFloat(style.letterSpacing) || 0,
-        font,
+        font: `${style.fontWeight} ${size}px ${style.fontFamily}`,
       };
     });
   }
 
   const tint = () => dots.tint(getComputedStyle(document.documentElement).color);
+
+  document.addEventListener("astro:after-preparation", () => ready && dots.take());
 
   // The new page starts at the top (or where it was left), so the dots are first put
   // where the reader last saw them.

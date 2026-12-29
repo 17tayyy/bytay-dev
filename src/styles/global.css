@@ -34,7 +34,8 @@
 }
 
 :root[data-theme="light"] {
-  color-scheme: light;
+  /* "only", so a browser that darkens pages leaves this one to its own switch */
+  color-scheme: only light;
 
   --bg: #ffffff;
   --ink: #000000;
@@ -456,8 +457,12 @@ main:focus {
   font-size: var(--title-size);
 }
 
-:root[data-js] .page-title {
+:root[data-js]:not([data-plain]) .page-title {
   color: transparent;
+}
+
+:root[data-plain] .dots {
+  visibility: hidden;
 }
 
 .title-desc {
@@ -1034,7 +1039,7 @@ main:focus {
 
   :root[data-js] .page-title {
     font-size: 28pt;
-    color: inherit;
+    color: inherit !important;
   }
 
   .site-main {

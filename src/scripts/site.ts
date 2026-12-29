@@ -9,4 +9,4 @@ const mark = document.querySelector("[data-mark]");
 mark?.addEventListener("animationend", () => mark.classList.add("signed"), { once: true });
 startReadLine();
 const title = startTitle();
-bindTheme(() => title.tint());
+bindTheme(() => title?.tint());
