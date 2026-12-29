@@ -62,23 +62,29 @@ async function renderPng(element) {
   return resvg.render().asPng();
 }
 
-// The name as the home page draws it: each cell of a grid becomes a dot as big as
-// the ink it covers.
-async function renderSiteOg() {
-  const cell = 6;
-  const svg = await satori(
+function buildSiteOg() {
+  return h(
+    "div",
+    {
+      style: {
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        backgroundColor: BG,
+        padding: "0 60px 54px",
+        fontFamily: "Figtree",
+      },
+    },
     h(
       "div",
       {
         style: {
-          width: "100%",
-          height: "100%",
           display: "flex",
+          flexGrow: 1,
           alignItems: "center",
-          paddingLeft: 60,
-          paddingBottom: 60,
-          color: "#000",
-          fontFamily: "Figtree",
+          color: INK,
           fontSize: 143,
           fontWeight: 700,
           letterSpacing: "-2.1px",
@@ -87,35 +93,13 @@ async function renderSiteOg() {
       },
       "Oscar Fernandez",
     ),
-    { width: WIDTH, height: HEIGHT, fonts: FONTS },
-  );
-  const { pixels, width } = new Resvg(svg).render();
-
-  let dots = "";
-  for (let y = 0; y < HEIGHT; y += cell) {
-    for (let x = 0; x < WIDTH; x += cell) {
-      let ink = 0;
-      for (let j = 0; j < cell; j++)
-        for (let i = 0; i < cell; i++) ink += pixels[((y + j) * width + x + i) * 4 + 3];
-      ink /= 255 * cell * cell;
-      if (ink < 0.1) continue;
-      dots += `<circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="${(Math.sqrt(ink) * cell * 0.5).toFixed(2)}"/>`;
-    }
-  }
-
-  const caption = await satori(
     h(
       "div",
       {
         style: {
-          width: "100%",
-          height: "100%",
           display: "flex",
-          alignItems: "flex-end",
           justifyContent: "space-between",
-          padding: "0 60px 54px",
           color: MUT,
-          fontFamily: "Figtree",
           fontSize: 32,
           letterSpacing: "-0.4px",
         },
@@ -123,13 +107,7 @@ async function renderSiteOg() {
       h("div", {}, "Co-founder & CTO at Intake"),
       h("div", {}, "bytay.dev"),
     ),
-    { width: WIDTH, height: HEIGHT, fonts: FONTS },
   );
-  const page = caption.replace(
-    /(<svg[^>]*>)/,
-    `$1<rect width="${WIDTH}" height="${HEIGHT}" fill="${BG}"/><g fill="${INK}">${dots}</g>`,
-  );
-  return new Resvg(page).render().asPng();
 }
 
 function buildPostOg(title) {
@@ -164,7 +142,7 @@ function buildPostOg(title) {
 console.log("Generating OG images...\n");
 
 const siteOgPath = resolve(root, "public", "og.png");
-writeFileSync(siteOgPath, await renderSiteOg());
+writeFileSync(siteOgPath, await renderPng(buildSiteOg()));
 console.log(`  ✓ og.png`);
 
 const blogDir = resolve(root, "src", "content", "blog");
