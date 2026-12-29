@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import SheetTitle from "../components/SheetTitle.astro";
 import cv from "../data/cv.json";
 
 // "a **b** c" as pieces, the odd ones in bold
@@ -12,8 +13,7 @@ const away = (url: string) => (url.startsWith("https:") ? { target: "_blank", re
   description="Resume of Oscar Fernandez, Co-Founder and CTO at Intake. Backend, AI and infrastructure, with skills in Python, FastAPI, Claude, MCP, AWS, Terraform, Rust, and more."
 >
   <div class="cv">
-    <header class="top">
-      <h1 class="page-title name" data-title><span data-line>{cv.name}</span></h1>
+    <SheetTitle title={cv.name}>
       <ul class="contact">
         <li>{cv.place}</li>
         {
@@ -27,7 +27,7 @@ const away = (url: string) => (url.startsWith("https:") ? { target: "_blank", re
         }
       </ul>
       <a href="/CV_Oscar_Fernandez.pdf" download class="button">Download PDF</a>
-    </header>
+    </SheetTitle>
 
     <section>
       <h2>Experience</h2>
@@ -116,21 +116,6 @@ const away = (url: string) => (url.startsWith("https:") ? { target: "_blank", re
     margin: 0 auto;
     font-size: 16.5px;
     line-height: 1.5;
-  }
-
-  .top {
-    padding-top: clamp(20px, 5vh, 52px);
-    text-align: center;
-  }
-
-  .name {
-    font-size: min(76px, calc((100vw - 2 * var(--px)) / 7.55));
-    line-height: 1.1;
-  }
-
-  /* As wide as the text, which is what the canvas reads */
-  .name [data-line] {
-    display: inline-block;
   }
 
   .contact {
@@ -262,14 +247,6 @@ const away = (url: string) => (url.startsWith("https:") ? { target: "_blank", re
 
     .button {
       display: none;
-    }
-
-    .top {
-      padding-top: 0;
-    }
-
-    .cv .top .name {
-      font-size: 21pt;
     }
 
     .contact {
