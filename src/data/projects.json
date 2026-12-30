@@ -52,13 +52,5 @@
     "description": "Uatu looked for dark vessels on the Spanish coast: ships that Sentinel-1's radar saw but that were not broadcasting AIS. It recorded AIS for the whole coast, placed every vessel where the radar saw it at that instant, paired the two and named the ships left over, and it flagged sanctioned tankers sailing under new names, ship-to-ship meetings and vessels idling over submarine cables. It ran 24/7 on a homelab for several weeks from October 2026, tracking about 1,300 vessels an hour.",
     "tags": ["Python", "PostGIS", "NumPy", "Sentinel-1"],
     "links": [{ "label": "GitHub", "url": "https://github.com/17tayyy/uatu" }]
-  },
-  {
-    "slug": "zona-14",
-    "name": "Zona 14",
-    "role": "Creator",
-    "description": "Zona 14 is a pre-match football analytics app covering the top European leagues and competitions. A Dixon-Coles goal model, fit per league with time-decayed form, xG and closing odds, turns each match into probabilities and compares them with the bookmakers' prices to flag where the odds look off. An LLM layer grounded in the same data explains each read in plain language and answers questions about the match.",
-    "tags": ["Python", "NumPy", "SciPy", "Next.js"],
-    "links": [{ "label": "Website", "url": "https://zona14.app" }]
   }
 ]
