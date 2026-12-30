@@ -8,6 +8,14 @@
     "links": [{ "label": "Website", "url": "https://www.intake.es" }]
   },
   {
+    "slug": "kamar",
+    "name": "kamar",
+    "role": "Creator",
+    "description": "kamar is my own software factory. You hand it an issue and a Claude Code agent makes the change in its own copy of the repository, in parallel with the others. Your checks and a reviewer agent judge every change, and it lands as a draft pull request with its proof next to it: a test run, a screenshot or a video. It stops you only when there is something for you to decide, and what the agents learn about your code stays in notes that kamar checks against that code. It is self-hosted and open source under Apache-2.0.",
+    "tags": ["Go", "SQLite", "MCP", "Claude Code"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/17tayyy/kamar" }]
+  },
+  {
     "slug": "ardiq",
     "name": "ArdiQ",
     "role": "Creator",

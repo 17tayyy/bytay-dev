@@ -41,6 +41,12 @@
   ],
   "projects": [
     {
+      "name": "kamar",
+      "stack": "Go, SQLite, MCP, Claude Code",
+      "link": { "label": "github.com/17tayyy/kamar", "url": "https://github.com/17tayyy/kamar" },
+      "description": "My own software factory, open source (Apache-2.0): coding agents work on issues in parallel, each in its own worktree; checks and a reviewer agent gate every change, which lands as a draft pull request"
+    },
+    {
       "name": "ArdiQ",
       "stack": "Rust, Python, PyO3, Tokio, Redis Streams",
       "link": { "label": "ardiq.bytay.dev", "url": "https://ardiq.bytay.dev" },
@@ -57,12 +63,6 @@
       "stack": "Go, SQLite, MCP",
       "link": { "label": "wong.bytay.dev", "url": "https://wong.bytay.dev" },
       "description": "Open-source memory layer for coding agents (Claude Code, Codex, Cursor): one brain per project synced across machines through a self-hosted server, with every note checked against the files, commits and issues it cites; a single Go binary"
-    },
-    {
-      "name": "kamar",
-      "stack": "Go",
-      "link": { "label": "private, open-sourcing soon", "url": null },
-      "description": "My own software factory: coding agents work on issues in parallel, each in its own worktree; checks and a reviewer agent gate every change, which lands as a draft pull request"
     },
     {
       "name": "Uatu",

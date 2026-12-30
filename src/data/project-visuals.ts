@@ -11,6 +11,10 @@ export interface ProjectVisual {
 
 export const projectVisuals: Record<string, ProjectVisual> = {
   intake: { screen: { light: "/projects/intake/screen-light.webp" } },
+  kamar: {
+    logo: { light: "/projects/kamar/logo.svg", dark: "/projects/kamar/logo.svg" },
+    screen: { light: "/projects/kamar/screen-light.webp", dark: "/projects/kamar/screen-dark.webp" },
+  },
   ardiq: {
     logo: { light: "/projects/ardiq/logo-light.webp", dark: "/projects/ardiq/logo-dark.webp" },
     screen: "code",
